@@ -192,11 +192,12 @@ Stages are empty reserved boxes: the WebGL canvas behind the page draws the figu
 
 Responsive behaviour:
 - **≤1100px:** nav links collapse into a 44px menu button; the open menu is a full-width paper sheet of 52px mono rows divided by rules; theme and motion toggles shrink to 40px squares.
-- **≤900px:** every grid becomes one column; stages stop being sticky and become inline boxes (72vw tall, 260 to 520px) placed above their prose; the hero stacks the portrait (46svh, 42svh on phones, min 300px) above the copy, with the availability status under the actions; expertise moves a 68vw stage into each discipline; the key hint and scroll cue disappear.
-- **≤600px:** body drops to 1rem; the header contact chip and brand wordmark hide; hero actions go full width; the hero hint moves above the portrait; stages gain 4.5 to 5rem bottom margin so three-line captions clear the next block; spec rows and log entries stack label over value.
+- **≤900px:** every grid becomes one column; stages stop being sticky and become inline boxes (72vw tall, 260 to 520px) placed above their prose; the hero stacks the portrait (46svh, min 300px) above the copy, with the availability status under the actions; expertise moves a 68vw stage into each discipline; the key hint and scroll cue disappear.
+- **≤700px (phones):** a figure between paragraphs is a grey smudge at this size, so the field changes role. The portrait opens the page as a poster: an edge-to-edge stage (60svh, 340 to 560px) whose figure covers it (`--field-fit: cover` crops the photo's empty sides), with the name rising into the shoulders over a 2.5rem fade of paper and a touch hint above it; a finger on the portrait moves the lens, which wanders on its own again 1.6s after the finger lifts. Every other section except the contact lists the fixed screen stage (`#stage-screen`, the viewport under the header) last in its `data-stage`, and its own frames are hidden, so its figure is drawn across the whole screen behind the text at 0.2 opacity (0.22 dark; `html[data-field-stage='screen']`). Each time that backdrop changes, `FieldLabel` shows its caption for 4.2s in a paper chip at the foot of the screen. The signature keeps its frame at full strength, so the page ends on Marc's mark as it began on his face.
+- **≤600px:** body drops to 1rem; the header contact chip and brand wordmark hide; hero actions go full width; the signature stage gains a 4.5rem bottom margin so its caption clears the footer; spec rows and log entries stack label over value.
 
 ### Named Rules
-**The Half-and-Half Rule.** A section that has a figure gives it half the grid and never overlaps text onto it; prose sits on solid paper beside the drawing, not on top of it.
+**The Half-and-Half Rule.** A section that has a figure gives it half the grid and never overlaps text onto it; prose sits on solid paper beside the drawing, not on top of it. Phones are the one exception, and only at backdrop strength: there the figure is a 0.2-opacity texture behind the text, never an inked drawing under it.
 
 ## Elevation & Depth
 

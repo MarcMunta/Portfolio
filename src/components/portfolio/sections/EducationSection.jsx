@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowDownRight } from 'lucide-react';
 
-import { FORM } from '../../../lib/ascii/fieldStore';
+import { FORM, SCREEN_STAGE } from '../../../lib/ascii/fieldStore';
 import { AsciiStage } from '../../ascii/AsciiStage';
 import { SectionHead } from '../../ascii/SectionHead';
 
@@ -16,7 +16,7 @@ export function EducationSection({ locale }) {
       className="portfolio-section education-section"
       aria-labelledby="education-title"
       data-form={FORM.record}
-      data-stage="stage-record"
+      data-stage={`stage-record ${SCREEN_STAGE}`}
     >
       <div className="section-shell">
         <SectionHead id="education-title" title={educationSection.title} desc={educationSection.desc} />

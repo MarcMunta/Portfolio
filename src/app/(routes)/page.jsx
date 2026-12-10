@@ -3,6 +3,7 @@
 import React from 'react';
 
 import { AsciiField } from '../../components/ascii/AsciiField';
+import { FieldLabel } from '../../components/ascii/FieldLabel';
 import { PortfolioMainSections } from '../../components/portfolio/PortfolioMainSections';
 import { PortfolioNavbar } from '../../components/portfolio/PortfolioNavbar';
 import { usePortfolioController } from '../../hooks/usePortfolioController';
@@ -13,6 +14,7 @@ export default function PortfolioPage() {
   return (
     <div className="portfolio-app">
       <AsciiField />
+      <FieldLabel locale={data.locale} />
       <PortfolioNavbar
         showNav={state.showNav}
         clickedNav={state.clickedNav}

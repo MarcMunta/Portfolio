@@ -2108,3 +2108,119 @@ html[data-motion='on'] [data-reveal]:not([data-in]) {
     align-items: flex-start;
   }
 }
+
+/* ---------- Phones: the field as a backdrop ----------
+   A figure squeezed between paragraphs on a phone is a grey smudge. There the
+   field draws each section's figure across the whole screen instead, faint,
+   behind the text (the screen stage), and names it for a moment at the foot
+   of the screen. Only Marc's face and signature keep frames of their own, at
+   full strength: the portrait opens the page as a poster. */
+
+.ascii-screen-stage,
+.field-label,
+.hero-touch {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .ascii-screen-stage {
+    display: block;
+    position: fixed;
+    inset: calc(var(--header-h) + 1.25rem) 0.25rem 1.25rem;
+  }
+
+  .ascii-field {
+    transition: opacity 0.9s var(--ease-out);
+  }
+
+  html[data-field-stage='screen'] .ascii-field {
+    opacity: 0.2;
+  }
+
+  html[data-theme='dark'][data-field-stage='screen'] .ascii-field {
+    opacity: 0.22;
+  }
+
+  .project-stage-column,
+  .discipline-stage,
+  .split-stage-column {
+    display: none;
+  }
+
+  .hero-stage {
+    --field-fit: cover;
+    height: 60svh;
+    min-height: 340px;
+    max-height: 560px;
+    margin: 0 calc(var(--gutter) * -1);
+  }
+
+  .hero-stage .ascii-caption,
+  .hero-stage .hero-hint {
+    display: none;
+  }
+
+  /* The name rises into the portrait's shoulders over a fade of paper. */
+  .hero-copy {
+    margin-top: -4.75rem;
+    padding-block: 2.75rem 4.5rem;
+    background: linear-gradient(to bottom, transparent, var(--paper) 2.5rem);
+  }
+
+  /* Without WebGL there is no portrait to rise into. */
+  html[data-field='off'] .hero-copy {
+    margin-top: 0;
+    background: none;
+  }
+
+  .hero-touch {
+    display: block;
+    margin-bottom: 1rem;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .hero-touch::before {
+    content: '↳ ';
+    color: var(--signal-text);
+  }
+
+  .field-label {
+    position: fixed;
+    z-index: 40;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    gap: 0.8em;
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    font-family: var(--font-code);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    opacity: 0;
+    transform: translateY(0.6rem);
+    transition:
+      opacity 0.45s ease,
+      transform 0.6s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .field-label.is-shown {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .ascii-field,
+  .field-label {
+    transform: none;
+    transition: opacity 0.2s linear;
+  }
+}

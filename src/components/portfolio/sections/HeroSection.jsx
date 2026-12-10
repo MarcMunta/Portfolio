@@ -22,6 +22,11 @@ export function HeroSection({ locale, scrollToSection }) {
     >
       <div className="hero-shell">
         <div className="hero-copy">
+          <p className="hero-touch" data-hero-part>
+            <span className="hint-pointer">{hero.hint}</span>
+            <span className="hint-touch">{hero.touchHint}</span>
+          </p>
+
           <h1 id="hero-title" className="hero-name">
             <span className="sr-only">{hero.name}</span>
             {hero.nameLines.map((line, index) => (

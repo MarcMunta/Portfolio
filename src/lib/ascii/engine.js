@@ -612,7 +612,10 @@ export function createAsciiEngine({
     matrix = multiply(rotateX(rotation.x || 0), matrix);
 
     transform.m = matrix;
-    transform.scale = Math.min(stage.w / (2 * extentX), stage.h / (2 * extentY)) * (form.fill ?? 0.94);
+    const fitX = stage.w / (2 * extentX);
+    const fitY = stage.h / (2 * extentY);
+    const fit = stage.fit === 'cover' ? Math.max(fitX, fitY) : Math.min(fitX, fitY);
+    transform.scale = fit * (form.fill ?? 0.94);
     transform.cx = stage.x + stage.w / 2;
     transform.cy = stage.y + stage.h / 2;
     transform.perspective = form.perspective ?? 0.35;

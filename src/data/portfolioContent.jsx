@@ -54,7 +54,7 @@ const LOCALE_DATA = {
       downloadCv: 'Descargar CV',
       portraitAlt: 'Retrato de Marc Muntané Clarà',
       hint: 'Pasa el cursor por el retrato: la lente lo lee como datos.',
-      touchHint: 'La lente recorre el retrato sola. Baja: cada sección le da otra forma.',
+      touchHint: 'Desliza el dedo por el retrato: la lente lo lee como datos.',
       scrollHint: 'Desliza',
     },
     figures: {
@@ -279,7 +279,7 @@ const LOCALE_DATA = {
       downloadCv: 'Descarregar CV',
       portraitAlt: 'Retrat de Marc Muntané Clarà',
       hint: 'Passa el cursor pel retrat: la lent el llegeix com a dades.',
-      touchHint: 'La lent recorre el retrat sola. Baixa: cada secció li dona una altra forma.',
+      touchHint: 'Llisca el dit pel retrat: la lent el llegeix com a dades.',
       scrollHint: 'Llisca',
     },
     figures: {
@@ -504,7 +504,7 @@ const LOCALE_DATA = {
       downloadCv: 'Download CV',
       portraitAlt: 'Portrait of Marc Muntané Clarà',
       hint: 'Move the cursor over the portrait: the lens reads it as data.',
-      touchHint: 'The lens wanders over the portrait. Scroll: every section reshapes it.',
+      touchHint: 'Drag a finger across the portrait: the lens reads it as data.',
       scrollHint: 'Scroll',
     },
     figures: {

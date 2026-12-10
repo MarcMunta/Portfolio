@@ -4,14 +4,15 @@ import React from 'react';
 import { ArrowDownRight } from 'lucide-react';
 
 import { DISCIPLINE_FORM } from '../../../data/portfolioContent';
-import { FORM, useActiveForm } from '../../../lib/ascii/fieldStore';
+import { FORM, SCREEN_STAGE, useActiveForm } from '../../../lib/ascii/fieldStore';
 import { AsciiStage } from '../../ascii/AsciiStage';
 import { SectionHead } from '../../ascii/SectionHead';
 
 // One stage holds still while the three disciplines scroll past it, and the
 // field redraws itself as each one reaches the middle of the screen: an
 // interface, a cluster of data, a stack of services. On small screens every
-// discipline carries its own stage instead.
+// discipline carries its own stage instead, and a phone draws it across the
+// whole screen, behind the text.
 export function ExpertiseSection({ locale }) {
   const { expertise, projects } = locale;
   const activeForm = useActiveForm();
@@ -39,7 +40,7 @@ export function ExpertiseSection({ locale }) {
                   key={group.ink}
                   className="discipline"
                   data-form={FORM[form]}
-                  data-stage={`stage-${form}-m stage-expertise`}
+                  data-stage={`stage-${form}-m stage-expertise ${SCREEN_STAGE}`}
                 >
                   <AsciiStage
                     id={`stage-${form}-m`}

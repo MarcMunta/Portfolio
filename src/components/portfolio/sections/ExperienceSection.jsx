@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { FORM } from '../../../lib/ascii/fieldStore';
+import { FORM, SCREEN_STAGE } from '../../../lib/ascii/fieldStore';
 import { AsciiStage } from '../../ascii/AsciiStage';
 import { SectionHead } from '../../ascii/SectionHead';
 
@@ -15,7 +15,7 @@ export function ExperienceSection({ locale }) {
       className="portfolio-section experience-section"
       aria-labelledby="experience-title"
       data-form={FORM.trajectory}
-      data-stage="stage-trajectory"
+      data-stage={`stage-trajectory ${SCREEN_STAGE}`}
     >
       <div className="section-shell">
         <SectionHead id="experience-title" title={experienceSection.title} desc={experienceSection.desc} />

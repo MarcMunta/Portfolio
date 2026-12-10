@@ -2,12 +2,14 @@
 
 import React, { useEffect, useRef } from 'react';
 
-import { DEFAULT_POINTS, fieldStore } from '../../lib/ascii/fieldStore';
+import { DEFAULT_POINTS, SCREEN_STAGE, fieldStore } from '../../lib/ascii/fieldStore';
 
 // The fixed canvas behind the whole page. Any element with `data-form="n"` is a
 // trigger: when it crosses the middle of the viewport the field takes form n,
 // drawn inside the first visible element named in its `data-stage` (a list of
-// ids, so a section can offer a desktop stage and a mobile one).
+// ids, so a section can offer a desktop stage and a mobile one). On a phone most
+// sections end that list with the screen stage: the figure becomes a faint
+// backdrop behind the text instead of a small drawing between paragraphs.
 
 function parseHex(value, fallback) {
   const hex = value.trim().replace('#', '');
@@ -27,9 +29,21 @@ function readColors() {
   };
 }
 
+// A stage may ask, through the CSS property --field-fit, for its figure to cover
+// it rather than fit inside it (the phone's portrait poster crops the empty
+// sides of the photo). Read once per element and again after a resize.
+let fitCache = new WeakMap();
+const fitOf = (element) => {
+  if (!fitCache.has(element)) {
+    const fit = getComputedStyle(element).getPropertyValue('--field-fit').trim();
+    fitCache.set(element, fit === 'cover' ? 'cover' : 'contain');
+  }
+  return fitCache.get(element);
+};
+
 const rectOf = (element) => {
   const rect = element.getBoundingClientRect();
-  return { x: rect.left, y: rect.top, w: rect.width, h: rect.height };
+  return { x: rect.left, y: rect.top, w: rect.width, h: rect.height, fit: fitOf(element) };
 };
 
 function resolveStage(trigger) {
@@ -97,6 +111,7 @@ export function AsciiField() {
     let triggersDirty = true;
     let activeTrigger = null;
     let autoLens = false;
+    let touchUntil = 0;
 
     const mutation = new MutationObserver(() => {
       triggersDirty = true;
@@ -141,12 +156,16 @@ export function AsciiField() {
       if (!activeTrigger) return;
 
       const form = Number(activeTrigger.dataset.form) || 0;
+      const stage = (best && activeStage) || resolveStage(activeTrigger);
+      const placement = stage?.id === SCREEN_STAGE ? 'screen' : 'inline';
       engine.setForm(form);
-      fieldStore.set({ activeForm: form });
+      fieldStore.set({ activeForm: form, stage: placement });
+      if (root.dataset.fieldStage !== placement) root.dataset.fieldStage = placement;
 
-      // Without a mouse, the lens wanders over the portrait by itself.
+      // A finger on the portrait holds the lens (see onTouch). Without one, and
+      // without a mouse, the lens wanders over the face by itself.
+      if (now < touchUntil) return;
       if (!finePointer.matches && !motionQuery.matches) {
-        const stage = activeStage || resolveStage(activeTrigger);
         if (form === 0 && stage) {
           const rect = rectOf(stage);
           autoLens = true;
@@ -159,6 +178,9 @@ export function AsciiField() {
           autoLens = false;
           engine.setPointer(-9999, -9999, false);
         }
+      } else if (autoLens) {
+        autoLens = false;
+        engine.setPointer(-9999, -9999, false);
       }
     };
 
@@ -208,7 +230,10 @@ export function AsciiField() {
     let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => engine?.resize(), 140);
+      resizeTimer = window.setTimeout(() => {
+        fitCache = new WeakMap();
+        engine?.resize();
+      }, 140);
     };
     window.addEventListener('resize', onResize);
     cleanups.push(() => {
@@ -224,6 +249,28 @@ export function AsciiField() {
       if (event.relatedTarget) return;
       engine?.setPointer(-9999, -9999, false);
     };
+    // Touch has no hover, so on the portrait the lens follows the finger, also
+    // while it scrolls the page, and lets go a moment after it lifts.
+    const onTouch = (event) => {
+      const touch = event.touches[0];
+      if (!touch || !engine || fieldStore.get().activeForm !== 0) return;
+      const stage = document.getElementById('stage-portrait');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const { clientX: x, clientY: y } = touch;
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+      touchUntil = performance.now() + 1600;
+      autoLens = true;
+      engine.setPointer(x, y, true);
+      engine.wake();
+    };
+    window.addEventListener('touchstart', onTouch, { passive: true });
+    window.addEventListener('touchmove', onTouch, { passive: true });
+    cleanups.push(() => {
+      window.removeEventListener('touchstart', onTouch);
+      window.removeEventListener('touchmove', onTouch);
+    });
+
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('pointerout', onPointerOut);
     cleanups.push(() => {
@@ -249,6 +296,7 @@ export function AsciiField() {
 
     return () => {
       disposed = true;
+      delete root.dataset.fieldStage;
       cleanups.forEach((cleanup) => cleanup());
       engine?.dispose();
       engine = null;
@@ -258,6 +306,7 @@ export function AsciiField() {
   return (
     <div className="ascii-field" aria-hidden="true">
       <canvas ref={canvasRef} />
+      <div id={SCREEN_STAGE} className="ascii-screen-stage" />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowUpRight, Github } from 'lucide-react';
 
-import { FORM } from '../../../lib/ascii/fieldStore';
+import { FORM, SCREEN_STAGE } from '../../../lib/ascii/fieldStore';
 import { AsciiImage } from '../../ascii/AsciiImage';
 import { AsciiStage } from '../../ascii/AsciiStage';
 import { SectionHead } from '../../ascii/SectionHead';
@@ -133,7 +133,7 @@ function ProjectArticle({ project, number, labels, locale }) {
       aria-labelledby={titleId}
       data-application={project.id}
       data-form={FORM[project.id]}
-      data-stage={stageId}
+      data-stage={`${stageId} ${SCREEN_STAGE}`}
       tabIndex={-1}
     >
       <div className="project-stage-column">
