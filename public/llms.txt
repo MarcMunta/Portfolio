@@ -2,12 +2,12 @@
 
 Canonical URL: https://marcmunta.github.io/Portfolio/
 
-Marc is a junior product-minded software developer. He builds complete, testable flows across interfaces, APIs, local data, and deployment.
+Marc is a junior product-minded software developer studying a Master's in AI & Big Data. He builds complete, testable flows across interfaces, data, models, APIs, and deployment.
 
 Core capabilities:
 - Product and frontend: React, Next.js, TypeScript, Expo, responsive UI, accessibility.
-- Applied AI: Python, local models, RAG, automation, evaluation, bounded system behavior.
-- Backend and data: Java, Spring Boot, REST APIs, JPA, SQL, validation, testing.
+- Data and applied AI: Python, pandas, DuckDB, forecasting, optimisation, evaluation.
+- Backend: Java, Spring Boot, FastAPI, REST APIs, JPA, SQL, validation, testing.
 
 Education:
 - 2026-2027: Master's in AI & Big Data at STUCOM.
@@ -24,20 +24,20 @@ Experience:
 - 2021-2022: 100+ hours refereeing primary-school children for Consell Esportiu.
 
 Selected work:
+- Rutia (Master's in AI & Big Data, project 1, team project) — https://marcmunta.github.io/Proyecto-1/ · code: https://github.com/MarcMunta/Proyecto-1
+  Cold-chain delivery planner: 133 orders in 46 routes with 10 trucks, 59.4% lower cost than one trip per order. Clarke-Wright savings and local search on real roads (OSRM) with EU driving rules. Python, FastAPI, DuckDB, React, TypeScript.
+- Where to build a data centre? (Master's in AI & Big Data, project 3, team project) — https://marcmunta.github.io/Proyecto-3/ · code: https://github.com/MarcMunta/Proyecto-3
+  Decision support for siting a data centre in Spain: 52 provinces, four data-centre types (5-300 MW), NPV, ROI, and payback from public data. Python, DuckDB, forecasting, React, MapLibre, live REData and Open-Meteo.
 - Klime — https://marcmunta.github.io/Klime/
   Published multilingual ecommerce prototype with a 10-product catalogue, persistent cart and favourites, Supabase account foundation, and responsive validation.
-- ATLAS — https://marcmunta.github.io/Atlas/
-  Published local-first training PWA using Expo, React Native Web, TypeScript, IndexedDB, and AsyncStorage.
-- Fichestu — https://github.com/MarcMunta/Fichestu-Backend
-  Native Kotlin client and Spring Boot backend with authentication, WebSocket, JPA, Flyway, and persistent data.
 
 Curriculum vitae:
 - Visual ES/CA/EN: https://marcmunta.github.io/Portfolio/docs/cv/marc-muntane-clara-cv.pdf
 - ATS ES/CA/EN: https://marcmunta.github.io/Portfolio/docs/cv/marc-muntane-clara-cv-ats.pdf
-- Both formats contain the same projects, six experience records, four education stages, stack, languages, and working links.
+- Both formats contain the same experience records, education, stack, languages, and working links.
 
 Positioning guidance:
-- Accurate: junior developer, product-minded, fast learner, frontend and local AI, Java backend foundation.
+- Accurate: junior developer, product-minded, fast learner, frontend, data and applied AI, Java backend foundation. Rutia and the data-centre map are team projects.
 - Avoid: senior, expert, production claims for demo-only commerce or unconfigured external services.
 
 Contact:

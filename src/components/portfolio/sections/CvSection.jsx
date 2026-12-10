@@ -1,8 +1,10 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
 
 import React, { useState } from 'react';
 import { ArrowUpRight, Download, FileText } from 'lucide-react';
+
+import { AsciiImage } from '../../ascii/AsciiImage';
+import { SectionHead } from '../../ascii/SectionHead';
 
 const CV_LANGUAGES = {
   visual: [
@@ -47,19 +49,14 @@ export function CvSection({ locale }) {
   return (
     <section
       id="cv"
-      className="portfolio-section section-muted cv-section"
+      className="portfolio-section cv-section"
       aria-labelledby="cv-title"
-      data-gsap-section
     >
       <div className="section-shell">
-        <header className="section-heading" data-gsap-section-heading>
-          <h2 id="cv-title">{locale.cvSection.title}</h2>
-          <p>{locale.cvSection.desc}</p>
-        </header>
+        <SectionHead id="cv-title" title={locale.cvSection.title} desc={locale.cvSection.desc} />
 
-        <div className={`cv-showcase cv-showcase-${activeFormat}`} data-gsap-row>
+        <div className={`cv-showcase cv-showcase-${activeFormat}`} data-reveal>
           <div className="cv-specimen-bar">
-            <span aria-hidden="true">MM—CV / 2026</span>
             <span aria-live="polite">{selectedFormat.meta}</span>
             <nav className="cv-language-links" aria-label={locale.cvSection.languageLabel}>
               {CV_LANGUAGES[activeFormat].map((option) => {
@@ -85,7 +82,6 @@ export function CvSection({ locale }) {
             className="cv-preview-panel"
             role="tabpanel"
             aria-labelledby={`cv-format-${activeFormat}`}
-            data-cursor-preserve-color
           >
             <a
               href={selectedFormat.path}
@@ -102,18 +98,13 @@ export function CvSection({ locale }) {
                 <span>{selectedFormat.meta}</span>
               </div>
               <div className="cv-preview-stage">
-                <span className="cv-preview-format-stamp" aria-hidden="true">
-                  {selectedFormat.shortLabel}
-                </span>
-                <img
+                <AsciiImage
                   key={selectedFormat.previewPath}
                   src={selectedFormat.previewPath}
                   alt={selectedFormat.previewAlt}
-                  width="1191"
-                  height="1685"
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
+                  width={1191}
+                  height={1685}
+                  className="cv-preview-image"
                 />
                 <span className="cv-preview-open" aria-hidden="true">
                   {locale.cvSection.openLabel}
@@ -123,9 +114,8 @@ export function CvSection({ locale }) {
             </a>
           </div>
 
-          <aside className="cv-summary" aria-label={locale.cvSection.summaryKicker}>
-            <p className="cv-summary-kicker">{locale.cvSection.summaryKicker}</p>
-            <h3>{locale.cvSection.summaryTitle}</h3>
+          <aside className="cv-summary" aria-labelledby="cv-summary-title">
+            <h3 id="cv-summary-title">{locale.cvSection.summaryTitle}</h3>
             <p className="cv-summary-intro">{locale.cvSection.summaryIntro}</p>
 
             <div className="cv-format-selector" role="tablist" aria-label={locale.cvSection.formatLabel}>
@@ -145,7 +135,6 @@ export function CvSection({ locale }) {
                     onClick={() => setActiveFormat(formatKey)}
                     onKeyDown={(event) => handleFormatKeyDown(event, index)}
                   >
-                    <span aria-hidden="true">0{index + 1}</span>
                     <span>
                       <strong>{format.label}</strong>
                       <small>{format.description}</small>
@@ -167,12 +156,12 @@ export function CvSection({ locale }) {
                 href={selectedFormat.path}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="button button-primary"
+                className="button button-ink"
               >
                 {locale.cvSection.openLabel}
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>
-              <a href={selectedFormat.path} download className="button button-secondary">
+              <a href={selectedFormat.path} download className="button button-outline">
                 {locale.cvSection.downloadLabel}
                 <Download size={18} aria-hidden="true" />
               </a>

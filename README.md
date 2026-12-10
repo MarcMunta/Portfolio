@@ -4,20 +4,20 @@ Portfolio trilingüe orientado a mostrar trabajo verificable con una lectura cor
 
 ## Trabajo seleccionado
 
-- **Klime:** storefront editorial React/TypeScript con catálogo, variantes, cesta y base Supabase.
-- **ATLAS:** PWA local-first de planificación y seguimiento deportivo.
-- **Fichestu:** cliente Android Kotlin/Compose y backend Spring Boot.
+- **Rutia** (Máster IA & Big Data, proyecto 1, en equipo): planificador de reparto en frío; 133 pedidos en 46 rutas con 10 camiones. [Demo](https://marcmunta.github.io/Proyecto-1/) · [código](https://github.com/MarcMunta/Proyecto-1).
+- **¿Dónde construir un CPD?** (Máster IA & Big Data, proyecto 3, en equipo): viabilidad de centros de datos en las 52 provincias. [Demo](https://marcmunta.github.io/Proyecto-3/) · [código](https://github.com/MarcMunta/Proyecto-3).
+- **Klime:** storefront editorial React/TypeScript con catálogo, variantes, cesta y base Supabase. [Demo](https://marcmunta.github.io/Klime/).
 
-Cada caso resume aportación, evidencia y enlaces útiles en una composición propia. El contenido está disponible en español, catalán e inglés.
+Cada caso resume aportación, evidencia y enlaces útiles. El contenido está disponible en español, catalán e inglés.
 
 ## Stack del portfolio
 
-- Next.js 15 y React 19.
-- Sistema visual propio “Product Proof Lab” en CSS: lámina de identidad, índice de lectura sincronizado y tres especímenes de proyecto no repetidos.
-- Barlow Condensed y Manrope mediante `next/font`.
-- GSAP para la entrada editorial, las aperturas breves de proyecto, el índice activo y el parallax orbital.
-- Retrato real, fondo espacial progresivo y cursor burbuja limitado a punteros precisos.
-- Matriz visual de capacidades, trayectoria asimétrica y expediente académico mineral, con información breve y verificable.
+- Next.js 15 y React 19, CSS propio.
+- Identidad ASCII “del ruido a la forma”: una sola nube de 14.000 puntos (7.000 en móvil) en WebGL (three.js) detrás de toda la página que se convierte en cada figura: el autorretrato, las rutas de Rutia, el mapa CPD, la prenda de Klime, una previsión con su banda de incertidumbre, la hélice de la trayectoria y la firma MM.
+- El campo se dibuja en tres pasadas: puntos a un buffer de densidad y dirección, una pasada por celda que elige el glifo (rampa de tono medida en la fuente, líneas `-/|\` donde los puntos llevan una dirección, dígitos bajo la lente) y el estampado final desde un atlas de glifos.
+- El retrato sale de la foto real con `scripts/gen_portrait.py` (tono local, máscara del sujeto y bordes); con el cursor, la lente lo lee como datos y revela el color de la foto.
+- Schibsted Grotesk y JetBrains Mono mediante `next/font`; GSAP para los títulos que se decodifican y el scroll.
+- Respeta `prefers-reduced-motion` y se puede pausar; sin WebGL los escenarios se recogen y la página queda con sus capturas reales.
 - CV dual: los tres diseños Canva originales para lectura humana y una versión ATS de una columna para procesos de selección.
 - Selector accesible, previsualizaciones reales y packs trilingües ES/CA/EN sin alterar los colores del documento.
 - Export estático para GitHub Pages.

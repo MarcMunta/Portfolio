@@ -1,52 +1,57 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Manrope } from "next/font/google";
+import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 
 import "./globals.css";
 
-const manrope = Manrope({
+const schibsted = Schibsted_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const barlowCondensed = Barlow_Condensed({
+// JetBrains Mono sets the ASCII world: the glyph atlas the field is drawn
+// with, the headings and every label. Running text stays in Schibsted.
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-display",
+  weight: ["400", "500", "700"],
+  variable: "--font-mono",
   display: "swap",
 });
 
+const SITE_URL = "https://marcmunta.github.io/Portfolio/";
+
 export const metadata: Metadata = {
-  title: "Marc Muntané Clarà | Producto, IA y desarrollo full-stack",
+  title: "Marc Muntané Clarà | Producto, datos e IA",
   description:
-    "Portfolio de Marc Muntané: productos web y mobile, IA local, React y TypeScript, y backend Java con Spring Boot.",
+    "Portfolio de Marc Muntané: Rutia, ¿Dónde construir un CPD? y Klime. Software que se puede abrir y probar, con React y TypeScript, Python y datos, e IA aplicada.",
   authors: [{ name: "Marc Muntané Clarà" }],
   creator: "Marc Muntané Clarà",
   robots: { index: true, follow: true },
-  alternates: { canonical: "https://marcmunta.github.io/Portfolio/" },
+  alternates: { canonical: SITE_URL },
   keywords: [
     "Marc Muntané",
-    "Product developer",
+    "Portfolio",
     "React",
     "TypeScript",
-    "Local AI",
-    "RAG",
-    "Java",
-    "Spring Boot",
+    "Python",
+    "Data science",
+    "Inteligencia artificial",
+    "Big Data",
+    "FastAPI",
     "Barcelona",
   ],
   openGraph: {
     title: "Marc Muntané Clarà | Portfolio",
     description:
-      "Productos digitales verificables: Klime, ATLAS y Fichestu.",
-    url: "https://marcmunta.github.io/Portfolio/",
+      "Tres aplicaciones que puedes abrir: Rutia, ¿Dónde construir un CPD? y Klime.",
+    url: SITE_URL,
     siteName: "Portfolio Marc Muntané",
     locale: "es_ES",
     type: "website",
     images: [
       {
-        url: "https://marcmunta.github.io/Portfolio/images/profile/marc-muntane.jpg",
+        url: `${SITE_URL}images/profile/marc-muntane.jpg`,
         width: 460,
         height: 460,
         alt: "Retrato de Marc Muntané Clarà",
@@ -54,39 +59,42 @@ export const metadata: Metadata = {
     ],
   },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
+    icon: "favicon.svg",
+    shortcut: "favicon.svg",
+    apple: "favicon.svg",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d10",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#EEECE5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0C0C0B" },
+  ],
 };
 
 const selectedWork = [
+  {
+    "@type": "SoftwareApplication",
+    name: "Rutia",
+    applicationCategory: "BusinessApplication",
+    description:
+      "Cold-chain delivery planner for a perishable food distributor: production plan, road routes with driving-time rules, and truck tracking. AI & Big Data Master's team project.",
+    url: "https://marcmunta.github.io/Proyecto-1/",
+  },
+  {
+    "@type": "SoftwareApplication",
+    name: "¿Dónde construir un CPD?",
+    applicationCategory: "BusinessApplication",
+    description:
+      "Decision-support map that scores every Spanish province for building a data centre, with forecasting models, NPV and ROI, and live electricity prices. AI & Big Data Master's team project.",
+    url: "https://marcmunta.github.io/Proyecto-3/",
+  },
   {
     "@type": "CreativeWork",
     name: "Klime",
     description:
       "Editorial ecommerce prototype with a multilingual catalogue, persistent cart, product community, and a production-oriented commerce architecture.",
     url: "https://marcmunta.github.io/Klime/",
-  },
-  {
-    "@type": "SoftwareApplication",
-    name: "ATLAS",
-    applicationCategory: "HealthApplication",
-    description:
-      "Local-first training planning and progress PWA built with Expo, React Native Web, TypeScript, and IndexedDB.",
-    url: "https://marcmunta.github.io/Atlas/",
-  },
-  {
-    "@type": "SoftwareSourceCode",
-    name: "Fichestu",
-    programmingLanguage: ["Kotlin", "Java"],
-    description:
-      "Native Android client and Spring Boot backend with authentication, realtime communication, and persistent data.",
-    url: "https://github.com/MarcMunta/Fichestu-Backend",
   },
 ];
 
@@ -95,14 +103,14 @@ const profileStructuredData = {
   "@graph": [
     {
       "@type": "Person",
-      "@id": "https://marcmunta.github.io/Portfolio/#marc-muntane",
+      "@id": `${SITE_URL}#marc-muntane`,
       name: "Marc Muntané Clarà",
-      url: "https://marcmunta.github.io/Portfolio/",
-      image: "https://marcmunta.github.io/Portfolio/images/profile/marc-muntane.jpg",
+      url: SITE_URL,
+      image: `${SITE_URL}images/profile/marc-muntane.jpg`,
       email: "mailto:marcmclara@gmail.com",
-      jobTitle: "Junior product-minded software developer",
+      jobTitle: "Junior developer · product, data and AI",
       description:
-        "Developer focused on usable digital products, React and TypeScript interfaces, local AI systems, and Java Spring Boot backends.",
+        "Developer studying the AI & Big Data Master's at STUCOM. Builds software you can open and try: React and TypeScript interfaces, Python data models, and Java Spring Boot backends.",
       seeks: {
         "@type": "Demand",
         name: "Junior software development opportunity",
@@ -111,13 +119,15 @@ const profileStructuredData = {
         "Product development",
         "React",
         "TypeScript",
-        "Responsive design",
-        "Local AI",
-        "RAG",
         "Python",
+        "Data engineering",
+        "Forecasting",
+        "Route optimisation",
+        "Artificial intelligence",
+        "FastAPI",
+        "DuckDB",
         "Java",
         "Spring Boot",
-        "REST APIs",
         "SQL",
       ],
       alumniOf: {
@@ -135,43 +145,63 @@ const profileStructuredData = {
       ],
       workExample: selectedWork,
       mainEntityOfPage: {
-        "@id": "https://marcmunta.github.io/Portfolio/#profile-page",
+        "@id": `${SITE_URL}#profile-page`,
       },
     },
     {
       "@type": "ProfilePage",
-      "@id": "https://marcmunta.github.io/Portfolio/#profile-page",
-      url: "https://marcmunta.github.io/Portfolio/",
+      "@id": `${SITE_URL}#profile-page`,
+      url: SITE_URL,
       name: "Marc Muntané Clarà Portfolio",
-      about: { "@id": "https://marcmunta.github.io/Portfolio/#marc-muntane" },
-      description: "Selected software product work by Marc Muntané Clarà.",
+      about: { "@id": `${SITE_URL}#marc-muntane` },
+      description: "Selected software work by Marc Muntané Clarà.",
       inLanguage: ["es", "ca", "en"],
     },
   ],
 };
 
+// Runs before first paint: applies the stored theme, or the system one when
+// the visitor has not chosen, and turns motion on only when they have not
+// asked to reduce it.
+const bootScript = `
+(function () {
+  var root = document.documentElement;
+  var theme = null;
+  try {
+    theme = localStorage.getItem('portfolio-theme');
+  } catch (error) {}
+  if (theme !== 'light' && theme !== 'dark') {
+    try {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (error) {
+      theme = 'light';
+    }
+  }
+  root.setAttribute('data-theme', theme);
+  try {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.setAttribute('data-motion', 'on');
+    }
+  } catch (error) {}
+})();
+`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html
+      lang="es"
+      data-theme="light"
+      className={`${schibsted.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(profileStructuredData) }}
         />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var theme = localStorage.getItem('portfolio-theme');
-                  if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-                } catch (error) {}
-              })();
-            `,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body className={`${manrope.variable} ${barlowCondensed.variable}`}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -29,7 +29,7 @@ The portfolio presents a developer through working products and bounded evidence
 
 ## Capabilities and Constraints
 
-- Three selected projects: Klime, ATLAS, and Fichestu.
+- Three selected projects: Rutia and “¿Dónde construir un CPD?” (Master's in AI & Big Data team projects 1 and 3) and Klime.
 - Local language and light/dark theme preferences.
 - Direct links to working demos, repositories, technical documents, email, GitHub, LinkedIn, and localized CV files.
 - Static Next.js export with no server-side product data or account requirement.
@@ -39,15 +39,15 @@ The portfolio presents a developer through working products and bounded evidence
 ## Brand Commitments
 
 - Use the name Marc Muntané Clarà and Marc's real portrait.
-- Retain the distinctive fine-pointer bubble cursor and atmospheric background as recognizable interaction signatures, with accessible fallbacks.
+- The identity is an ASCII point field that resolves into Marc's portrait and then into each project; it must keep pause, reduced-motion, and no-WebGL fallbacks.
 - The user explicitly wants a visually spectacular, creative portfolio and grants freedom to replace the current composition.
 
 ## Evidence on Hand
 
 - Localized product copy: `src/data/portfolioContent.jsx` and `src/data/portfolioProjects.jsx`.
 - Project covers: `public/images/projects/`.
-- Live demos for Klime and ATLAS; public repositories for Fichestu.
-- Technical PDF for Fichestu.
+- Live demos for Rutia (Proyecto-1), the data-centre map (Proyecto-3), and Klime; public repositories for Proyecto-1 and Proyecto-3.
+- Rutia and the data-centre map are team projects: describe Marc's contribution, not sole authorship.
 - Localized CV PDFs and preview images in `public/docs/`.
 - Portrait in `public/images/profile/marc-muntane.jpg`.
 - No testimonials, employer endorsements, analytics, or outcome metrics are available and none may be fabricated.

@@ -1,42 +1,487 @@
 {
-  "version": 1,
-  "name": "Portfolio Proof Lab",
-  "northStar": "A measured product archive where real work is inspected at full scale.",
-  "tokens": {
-    "background": "#070806",
-    "surface": "#10110e",
-    "ink": "#f1efe8",
-    "paper": "#eeece5",
-    "inspection": "#d8ff3e",
-    "cobalt": "#6b8cff",
-    "signalOrange": "#ff6a3d",
-    "displayFont": "Barlow Condensed",
-    "bodyFont": "Manrope",
-    "shell": "min(94vw, 1500px)"
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T12:36:41+00:00",
+  "title": "Design System: Del ruido a la forma",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(94.3% 0.010 94)",
+        "tonalRamp": [
+          "oklch(15% 0.01 94)",
+          "oklch(26% 0.01 94)",
+          "oklch(37% 0.01 94)",
+          "oklch(48% 0.01 94)",
+          "oklch(59% 0.01 94)",
+          "oklch(70% 0.01 94)",
+          "oklch(82% 0.01 94)",
+          "oklch(95% 0.01 94)"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Raised Paper",
+        "canonical": "oklch(91.3% 0.013 92)",
+        "tonalRamp": [
+          "oklch(15% 0.013 92)",
+          "oklch(26% 0.013 92)",
+          "oklch(37% 0.013 92)",
+          "oklch(48% 0.013 92)",
+          "oklch(59% 0.013 92)",
+          "oklch(70% 0.013 92)",
+          "oklch(82% 0.013 92)",
+          "oklch(95% 0.013 92)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(18.6% 0.002 107)",
+        "tonalRamp": [
+          "oklch(15% 0.002 107)",
+          "oklch(26% 0.002 107)",
+          "oklch(37% 0.002 107)",
+          "oklch(48% 0.002 107)",
+          "oklch(59% 0.002 107)",
+          "oklch(70% 0.002 107)",
+          "oklch(82% 0.002 107)",
+          "oklch(95% 0.002 107)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(28.9% 0.006 92)",
+        "tonalRamp": [
+          "oklch(15% 0.006 92)",
+          "oklch(26% 0.006 92)",
+          "oklch(37% 0.006 92)",
+          "oklch(48% 0.006 92)",
+          "oklch(59% 0.006 92)",
+          "oklch(70% 0.006 92)",
+          "oklch(82% 0.006 92)",
+          "oklch(95% 0.006 92)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "oklch(47.5% 0.012 88)",
+        "tonalRamp": [
+          "oklch(15% 0.012 88)",
+          "oklch(26% 0.012 88)",
+          "oklch(37% 0.012 88)",
+          "oklch(48% 0.012 88)",
+          "oklch(59% 0.012 88)",
+          "oklch(70% 0.012 88)",
+          "oklch(82% 0.012 88)",
+          "oklch(95% 0.012 88)"
+        ]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Signal Vermilion",
+        "canonical": "oklch(59.5% 0.193 35)",
+        "tonalRamp": [
+          "oklch(15% 0.15 35)",
+          "oklch(26% 0.15 35)",
+          "oklch(37% 0.15 35)",
+          "oklch(48% 0.15 35)",
+          "oklch(59% 0.15 35)",
+          "oklch(70% 0.15 35)",
+          "oklch(82% 0.15 35)",
+          "oklch(95% 0.15 35)"
+        ]
+      },
+      "signal-text": {
+        "role": "primary",
+        "displayName": "Signal Text",
+        "canonical": "oklch(51.3% 0.167 36)",
+        "tonalRamp": [
+          "oklch(15% 0.15 36)",
+          "oklch(26% 0.15 36)",
+          "oklch(37% 0.15 36)",
+          "oklch(48% 0.15 36)",
+          "oklch(59% 0.15 36)",
+          "oklch(70% 0.15 36)",
+          "oklch(82% 0.15 36)",
+          "oklch(95% 0.15 36)"
+        ]
+      },
+      "field-ink": {
+        "role": "neutral",
+        "displayName": "Field Ink",
+        "canonical": "#1a1a18",
+        "tonalRamp": [
+          "oklch(15% 0.003 107)",
+          "oklch(26% 0.003 107)",
+          "oklch(37% 0.003 107)",
+          "oklch(48% 0.003 107)",
+          "oklch(59% 0.003 107)",
+          "oklch(70% 0.003 107)",
+          "oklch(82% 0.003 107)",
+          "oklch(95% 0.003 107)"
+        ]
+      },
+      "dark-paper": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "oklch(15.4% 0.002 107)",
+        "tonalRamp": [
+          "oklch(15% 0.002 107)",
+          "oklch(26% 0.002 107)",
+          "oklch(37% 0.002 107)",
+          "oklch(48% 0.002 107)",
+          "oklch(59% 0.002 107)",
+          "oklch(70% 0.002 107)",
+          "oklch(82% 0.002 107)",
+          "oklch(95% 0.002 107)"
+        ]
+      },
+      "dark-paper-raised": {
+        "role": "neutral",
+        "displayName": "Night Raised Paper",
+        "canonical": "oklch(19.9% 0.004 107)",
+        "tonalRamp": [
+          "oklch(15% 0.004 107)",
+          "oklch(26% 0.004 107)",
+          "oklch(37% 0.004 107)",
+          "oklch(48% 0.004 107)",
+          "oklch(59% 0.004 107)",
+          "oklch(70% 0.004 107)",
+          "oklch(82% 0.004 107)",
+          "oklch(95% 0.004 107)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "oklch(93.0% 0.012 96)",
+        "tonalRamp": [
+          "oklch(15% 0.012 96)",
+          "oklch(26% 0.012 96)",
+          "oklch(37% 0.012 96)",
+          "oklch(48% 0.012 96)",
+          "oklch(59% 0.012 96)",
+          "oklch(70% 0.012 96)",
+          "oklch(82% 0.012 96)",
+          "oklch(95% 0.012 96)"
+        ]
+      },
+      "dark-ink-soft": {
+        "role": "neutral",
+        "displayName": "Night Soft Ink",
+        "canonical": "oklch(84.5% 0.014 93)",
+        "tonalRamp": [
+          "oklch(15% 0.014 93)",
+          "oklch(26% 0.014 93)",
+          "oklch(37% 0.014 93)",
+          "oklch(48% 0.014 93)",
+          "oklch(59% 0.014 93)",
+          "oklch(70% 0.014 93)",
+          "oklch(82% 0.014 93)",
+          "oklch(95% 0.014 93)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "oklch(67.9% 0.015 93)",
+        "tonalRamp": [
+          "oklch(15% 0.015 93)",
+          "oklch(26% 0.015 93)",
+          "oklch(37% 0.015 93)",
+          "oklch(48% 0.015 93)",
+          "oklch(59% 0.015 93)",
+          "oklch(70% 0.015 93)",
+          "oklch(82% 0.015 93)",
+          "oklch(95% 0.015 93)"
+        ]
+      },
+      "dark-signal": {
+        "role": "primary",
+        "displayName": "Night Signal",
+        "canonical": "oklch(70.4% 0.192 37)",
+        "tonalRamp": [
+          "oklch(15% 0.15 37)",
+          "oklch(26% 0.15 37)",
+          "oklch(37% 0.15 37)",
+          "oklch(48% 0.15 37)",
+          "oklch(59% 0.15 37)",
+          "oklch(70% 0.15 37)",
+          "oklch(82% 0.15 37)",
+          "oklch(95% 0.15 37)"
+        ]
+      },
+      "dark-signal-text": {
+        "role": "primary",
+        "displayName": "Night Signal Text",
+        "canonical": "oklch(72.8% 0.172 38)",
+        "tonalRamp": [
+          "oklch(15% 0.15 38)",
+          "oklch(26% 0.15 38)",
+          "oklch(37% 0.15 38)",
+          "oklch(48% 0.15 38)",
+          "oklch(59% 0.15 38)",
+          "oklch(70% 0.15 38)",
+          "oklch(82% 0.15 38)",
+          "oklch(95% 0.15 38)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule"
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule"
+      },
+      "dark-rule": {
+        "role": "neutral",
+        "displayName": "Night Rule"
+      },
+      "dark-rule-strong": {
+        "role": "neutral",
+        "displayName": "Night Strong Rule"
+      },
+      "on-signal": {
+        "role": "neutral",
+        "displayName": "On Signal"
+      },
+      "dark-on-signal": {
+        "role": "neutral",
+        "displayName": "Night On Signal"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero name only; decodes in on load."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles and the contact heading; decode in on view."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Project, discipline, master's and CV headings."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Project fact numbers, tabular."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Section and project summaries in Schibsted, 56 to 58ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running prose in Schibsted; 1rem under 600px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono captions, metadata, dt labels, periods."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Mono button and control labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rule-inset",
+        "value": "inset 0 -1px var(--rule)",
+        "purpose": "Bottom hairline of the header and the open mobile menu; a border, not elevation."
+      },
+      {
+        "name": "signal-underline",
+        "value": "inset 0 -2px var(--signal)",
+        "purpose": "Active CV language marker."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "House ease for reveals, header hide, icon nudges and menu."
+      },
+      {
+        "name": "state",
+        "value": "0.2s ease",
+        "purpose": "Colour, border and background changes on hover."
+      },
+      {
+        "name": "theme",
+        "value": "0.35s ease",
+        "purpose": "Background and text colour when switching theme."
+      },
+      {
+        "name": "reveal",
+        "value": "0.8s ease-out, translateY(18px) to 0",
+        "purpose": "Blocks entering view when motion is on."
+      },
+      {
+        "name": "hero-rise",
+        "value": "0.9s ease-out, translateY(14px) to 0, staggered 0.15s to 2.2s",
+        "purpose": "Hero parts on load."
+      },
+      {
+        "name": "decode",
+        "value": "0.9 to 1.4s, scramble set ·:-=+*#%@01",
+        "purpose": "Headings, hero name and captions resolving out of the glyph ramp."
+      },
+      {
+        "name": "field-morph",
+        "value": "damped spring, damping 0.84",
+        "purpose": "Points travelling between section forms."
+      },
+      {
+        "name": "reduced",
+        "value": "prefers-reduced-motion or data-motion off",
+        "purpose": "Animations and transitions collapse to 0.01ms; the field holds still; no decode."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "lg",
+        "value": "1100px"
+      },
+      {
+        "name": "md",
+        "value": "900px"
+      },
+      {
+        "name": "field-small",
+        "value": "700px"
+      },
+      {
+        "name": "sm",
+        "value": "600px"
+      }
+    ]
   },
-  "signature": [
-    "mineral identity board",
-    "first-viewport panoramic mobile portrait",
-    "scroll-synchronized evidence index",
-    "lime scroll-driven capability rail",
-    "three non-repeating project specimens",
-    "oversized project identities inside authentic media plates",
-    "staggered horizontal capability scanner",
-    "mineral academic dossier",
-    "SMX to AI learning path rail",
-    "cobalt CV inspection surface",
-    "direct ES CA EN CV document selector",
-    "availability signal bar before contact CTA",
-    "six alternating CV-backed experience records",
-    "registration marks and measured rules",
-    "calibration sweep, project scan reticles, and reading telemetry",
-    "atmospheric orbits, pointer light, and bubble cursor"
+  "components": [
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Primary action: solid ink, square, mono label with a trailing line icon; hover turns to the text-grade signal.",
+      "html": "<a class=\"ds-btn ds-btn-ink\" href=\"#\">Ver aplicaciones <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m7 7 10 10\"/><path d=\"M17 7v10H7\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; min-height: 48px; padding: 0 1.25rem; border: 1px solid var(--ink, #131312); border-radius: 0; font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.85rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; } .ds-btn svg { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn:hover svg { transform: translate(2px, -2px); } .ds-btn:focus-visible { outline: 2px solid var(--signal, #d9431a); outline-offset: 3px; } .ds-btn-ink { background: var(--ink, #131312); color: var(--paper, #eeece5); text-decoration: none; } .ds-btn-ink:hover { background: var(--signal-text, #b23510); border-color: var(--signal-text, #b23510); color: var(--on-signal, #ffffff); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on solid paper; hover turns border and text to the signal.",
+      "html": "<a class=\"ds-btn ds-btn-outline\" href=\"#\">Descargar CV <svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15V3\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem; min-height: 48px; padding: 0 1.25rem; border: 1px solid var(--ink, #131312); border-radius: 0; font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.85rem; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; } .ds-btn svg { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn:hover svg { transform: translate(2px, -2px); } .ds-btn:focus-visible { outline: 2px solid var(--signal, #d9431a); outline-offset: 3px; } .ds-btn-outline { background: var(--paper, #eeece5); color: var(--ink, #131312); text-decoration: none; } .ds-btn-outline:hover { border-color: var(--signal-text, #b23510); color: var(--signal-text, #b23510); }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-toggle",
+      "description": "Mono links in muted with a signal '>' on the active one, bracketed language switch, square toggles, ink contact chip.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Aplicaciones</a><a href=\"#\" class=\"is-active\">Perfil</a><a href=\"#\">Trayectoria</a><span class=\"ds-lang\"><button type=\"button\">ca</button><button type=\"button\" aria-pressed=\"true\">es</button><button type=\"button\">en</button></span><button type=\"button\" class=\"ds-toggle\"><span class=\"ds-toggle-glyph\">&#9679;</span> Oscuro</button><a href=\"#\" class=\"ds-contact\">Hablemos</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 1.5rem; padding: 0 1rem; height: 64px; background: color-mix(in srgb, var(--paper, #eeece5) 84%, transparent); box-shadow: inset 0 -1px var(--rule, rgba(19,19,18,0.15)); font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.8125rem; } .ds-nav > a:not(.ds-contact) { position: relative; color: var(--muted, #5f5c55); text-decoration: none; transition: color 0.2s ease; } .ds-nav > a:not(.ds-contact)::before { content: '>'; position: absolute; left: -1.3ch; color: var(--signal, #d9431a); opacity: 0; transform: translateX(-4px); transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-nav > a:hover, .ds-nav > a.is-active { color: var(--ink, #131312); } .ds-nav > a.is-active::before { opacity: 1; transform: none; } .ds-lang { display: flex; font-size: 0.78rem; } .ds-lang button { font: inherit; background: none; border: 0; min-height: 36px; padding: 0 0.2rem; color: var(--muted, #5f5c55); cursor: pointer; } .ds-lang button::before { content: '['; } .ds-lang button::after { content: ']'; } .ds-lang button::before, .ds-lang button::after { color: var(--signal-text, #b23510); visibility: hidden; } .ds-lang button[aria-pressed='true'] { color: var(--ink, #131312); } .ds-lang button[aria-pressed='true']::before, .ds-lang button[aria-pressed='true']::after { visibility: visible; } .ds-toggle { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 36px; padding: 0 0.7rem; border: 1px solid var(--rule, rgba(19,19,18,0.15)); background: none; font: inherit; font-size: 0.75rem; color: var(--ink, #131312); cursor: pointer; transition: border-color 0.2s ease; } .ds-toggle:hover { border-color: var(--rule-strong, rgba(19,19,18,0.42)); } .ds-toggle-glyph { color: var(--signal-text, #b23510); font-size: 0.7rem; } .ds-contact { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.95rem; background: var(--ink, #131312); color: var(--paper, #eeece5); font-size: 0.78rem; font-weight: 500; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; } .ds-contact:hover { background: var(--signal-text, #b23510); color: var(--on-signal, #ffffff); } .ds-nav a:focus-visible, .ds-nav button:focus-visible { outline: 2px solid var(--signal, #d9431a); outline-offset: 3px; }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Stack and skill chips: hairline border, paper fill, square, mono label in soft ink.",
+      "html": "<ul class=\"ds-tags\"><li>Python</li><li>FastAPI</li><li>DuckDB</li><li>React</li></ul>",
+      "css": ".ds-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 0; padding: 0; } .ds-tags li { padding: 0.3rem 0.6rem; border: 1px solid var(--rule, rgba(19,19,18,0.15)); background: var(--paper, #eeece5); font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.75rem; line-height: 1.3; color: var(--ink-soft, #2c2b28); }"
+    },
+    {
+      "name": "Figure Stage",
+      "kind": "custom",
+      "refersTo": "figure-caption",
+      "description": "The empty frame the field draws into: four '+' corner marks and a 'fig. N' caption with one plain sentence.",
+      "html": "<figure class=\"ds-stage\"><span class=\"ds-c ds-tl\">+</span><span class=\"ds-c ds-tr\">+</span><span class=\"ds-c ds-bl\">+</span><span class=\"ds-c ds-br\">+</span><pre class=\"ds-glyphs\">  .:-=+*#%@  ---///|||\\\\\\\n :=*#%@@%#*=:  0123456789</pre><figcaption class=\"ds-cap\"><span>fig. 1</span>Las 46 rutas de Rutia sobre las provincias.</figcaption></figure>",
+      "css": ".ds-stage { position: relative; margin: 1rem 1rem 3rem; min-height: 180px; display: grid; place-items: center; } .ds-c { position: absolute; font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.875rem; line-height: 1; color: var(--rule-strong, rgba(19,19,18,0.42)); } .ds-tl { top: -0.5em; left: -0.3em; } .ds-tr { top: -0.5em; right: -0.3em; } .ds-bl { bottom: -0.5em; left: -0.3em; } .ds-br { bottom: -0.5em; right: -0.3em; } .ds-glyphs { margin: 0; font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-weight: 500; font-size: 0.9rem; color: var(--field-ink, #1a1a18); opacity: 0.88; } .ds-cap { position: absolute; top: calc(100% + 0.9rem); left: 0; right: 0; display: flex; gap: 0.9em; font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.75rem; line-height: 1.5; color: var(--muted, #5f5c55); } .ds-cap span { flex: none; color: var(--signal-text, #b23510); }"
+    },
+    {
+      "name": "Section Head",
+      "kind": "custom",
+      "description": "A section opens like a README heading: a signal '+' and a box-drawing rule, then the mono title and a grotesk lead.",
+      "html": "<header class=\"ds-head\"><span class=\"ds-rule\" aria-hidden=\"true\"></span><h2>Aplicaciones</h2><p>Tres productos que puedes abrir ahora mismo.</p></header>",
+      "css": ".ds-head { display: grid; gap: 1.5rem; } .ds-rule { display: flex; overflow: hidden; white-space: nowrap; font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.875rem; line-height: 1; color: var(--rule-strong, rgba(19,19,18,0.42)); } .ds-rule::before { content: '+'; color: var(--signal, #d9431a); padding-right: 0.1em; } .ds-rule::after { content: '────────────────────────────────────────────────────────────────────────────────────────────────────'; } .ds-head h2 { margin: 0; font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); font-size: clamp(2.1rem, 4.6vw, 4rem); font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: var(--ink, #131312); } .ds-head p { margin: 0; max-width: 58ch; font-family: var(--font-body, 'Schibsted Grotesk', system-ui, sans-serif); font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); line-height: 1.55; color: var(--muted, #5f5c55); }"
+    },
+    {
+      "name": "Index Row",
+      "kind": "custom",
+      "description": "Rule-divided mono row; hover lifts to raised paper, the active row carries a signal '>'.",
+      "html": "<div class=\"ds-index\"><a href=\"#\" class=\"ds-row is-active\"><span class=\"ds-key\">1</span><strong>Rutia</strong><span class=\"ds-meta\">Logística · cadena de frío</span><span class=\"ds-meta\">Demo</span></a><a href=\"#\" class=\"ds-row\"><span class=\"ds-key\">2</span><strong>¿Dónde construir un CPD?</strong><span class=\"ds-meta\">Datos · decisión</span><span class=\"ds-meta\">Demo</span></a></div>",
+      "css": ".ds-index { border-top: 1px solid var(--rule-strong, rgba(19,19,18,0.42)); } .ds-row { display: grid; grid-template-columns: 3ch minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 1.5rem; align-items: baseline; padding: 1.1rem 0; border-bottom: 1px solid var(--rule, rgba(19,19,18,0.15)); background: var(--paper, #eeece5); color: var(--ink, #131312); text-decoration: none; font-family: var(--font-code, 'JetBrains Mono', ui-monospace, monospace); transition: background-color 0.2s ease, padding 0.3s cubic-bezier(0.16,1,0.3,1); } .ds-row:hover { background: var(--paper-raised, #e5e2d9); padding-inline: 0.75rem; } .ds-row:focus-visible { outline: 2px solid var(--signal, #d9431a); outline-offset: 3px; } .ds-row strong { font-size: clamp(1.05rem, 1.6vw, 1.4rem); font-weight: 700; letter-spacing: -0.02em; } .ds-key { font-size: 0.8rem; color: var(--muted, #5f5c55); } .ds-row.is-active .ds-key { color: var(--signal-text, #b23510); } .ds-row.is-active .ds-key::before { content: '>'; } .ds-meta { font-size: 0.75rem; color: var(--muted, #5f5c55); }"
+    }
   ],
-  "requirements": [
-    "real project imagery and verifiable links",
-    "equivalent ES CA EN content",
-    "responsive single-track mobile layout",
-    "visible focus and reduced-motion fallback",
-    "original CV portrait and flag colors"
-  ]
+  "narrative": {
+    "northStar": "The README Figure",
+    "overview": "The whole site is one instrument: a single cloud of points (14,000 on wide screens, 7,000 under 700px) lives on a fixed WebGL canvas behind the page and is drawn as ASCII in the site's own mono face. It opens as noise, gathers into a portrait, and every section after that asks the same points to take the shape of a real piece of work: Rutia's routes over the provinces, the data-centre map's scored municipalities as bars, a Klime garment, a product window, a forecast with its uncertainty band, a stack of services, a trajectory helix, the academic record, and finally the MM signature. Switching sections is a physical morph (each point chases its target on a damped spring), not a cut.\n\nThe page around the field is set like a GitHub README: JetBrains Mono for headings, labels, figures and controls; Schibsted Grotesk only for running prose; box-drawing rules, `+` corner marks, `>` and `[ ]` cursor glyphs, square corners, hairline rules, and one accent that is the field's own signal colour. Figures are captioned like a paper (\"fig. N\" in the accent, then a plain sentence that interpolates live numbers such as the point count or the 46 routes). Density is calm: half the grid is prose and evidence, the other half is the drawing.\n\nLight and dark are equal citizens (warm paper with near-black ink, or near-black paper with warm-white ink), chosen from the stored preference or the system. Everything decorative degrades: with reduced motion the field holds still and text does not decode; without WebGL the field is switched off and the stages collapse to their content.",
+    "keyCharacteristics": [
+      "One shared point cloud, one figure per section, morphing between them.",
+      "Glyph-measured ASCII: tones from ` .:-=+*#%@`, line glyphs `-/|\\` where points run in one direction, digits under the cursor lens.",
+      "Mono for structure, grotesk for prose; no third face.",
+      "One accent (signal vermilion) shared by the field and the interface.",
+      "Square corners, hairline rules, zero shadows.",
+      "Trilingual parity (ES / CA / EN); every caption and label exists in all three."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Vermilion is the only hue in the system, and it is the field's colour first. The interface uses it for state (active, focus, hover, progress) and for figure numbering, never as a fill area larger than a button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text-Grade Accent Rule",
+        "body": "When the accent is text, use `signal-text`, not `signal`; `signal` is reserved for strokes, bars, fills and glyphs where contrast against paper is not a reading problem.",
+        "section": "colors"
+      },
+      {
+        "name": "The Photo-Only Colour Rule",
+        "body": "The only full colour on the page is the photograph: the lens reveals the portrait's own colour behind its digits, and project screenshots develop from ASCII into the real image. The system never invents other hues.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Mono for anything structural (headings, labels, numbers, controls, captions); Schibsted for prose sentences. A heading is never set in the grotesk and a paragraph is never set in mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tight Mono Rule",
+        "body": "Mono at heading size always takes -0.04em tracking and weight 700; at label size it keeps default tracking.",
+        "section": "typography"
+      },
+      {
+        "name": "The Half-and-Half Rule",
+        "body": "A section that has a figure gives it half the grid and never overlaps text onto it; prose sits on solid paper beside the drawing, not on top of it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Paper Ground Rule",
+        "body": "Any block that must be read over the field (index rows, tags, buttons, the email block, the master's card) gets a solid `paper` background, not a blur or a shadow. The header is the one translucent surface (84% paper, 12px blur).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** give every new section one figure for the shared point cloud and a \"fig. N\" caption with a plain-sentence description in all three languages.",
+      "**Do** set headings, labels, numbers and controls in JetBrains Mono (700 and -0.04em at heading size) and prose in Schibsted Grotesk.",
+      "**Do** use `signal-text` for accent text and `signal` for strokes, bars and glyphs.",
+      "**Do** keep corners square and separate content with 1px `rule` / `rule-strong` hairlines.",
+      "**Do** put solid `paper` behind any block that is read over the field.",
+      "**Do** draw structure with characters: `+` corners, `─` rules, `+` bullets, `>` active markers, `[ ]` for the active option.",
+      "**Do** keep every effect optional: honour `prefers-reduced-motion` and the in-page pause, keep real text in the DOM under decoded copy, and let `data-field=\"off\"` collapse stages cleanly.",
+      "**Do** keep touch targets at 44px minimum on phones."
+    ],
+    "donts": [
+      "**Don't** add a second accent hue, gradients or glows; the photograph is the only full colour on the page.",
+      "**Don't** add drop shadows or rounded corners.",
+      "**Don't** overlay prose on a figure stage or place a figure inside a card.",
+      "**Don't** set prose paragraphs in mono or headings in the grotesk.",
+      "**Don't** add mono labels above headings as section kickers; a section opens with its rule and its title.",
+      "**Don't** draw a section's picture as a static image or SVG illustration when the field can draw it; it is a form of the shared cloud."
+    ]
+  }
 }

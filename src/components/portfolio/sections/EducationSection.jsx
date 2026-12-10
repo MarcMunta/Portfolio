@@ -1,49 +1,63 @@
 import React from 'react';
+import { ArrowDownRight } from 'lucide-react';
 
-const EDUCATION_PATH = ['SMX', 'DAW', 'DAM', 'IA'];
+import { FORM } from '../../../lib/ascii/fieldStore';
+import { AsciiStage } from '../../ascii/AsciiStage';
+import { SectionHead } from '../../ascii/SectionHead';
 
 export function EducationSection({ locale }) {
+  const { educationSection, projects } = locale;
+  const { master } = educationSection;
+  const masterProjects = projects.filter((project) => project.master);
+
   return (
     <section
       id="education"
       className="portfolio-section education-section"
       aria-labelledby="education-title"
-      data-gsap-section
+      data-form={FORM.record}
+      data-stage="stage-record"
     >
-      <div className="section-shell education-layout">
-        <header className="education-heading" data-gsap-section-heading>
-          <h2 id="education-title">{locale.educationSection.title}</h2>
-          <p>{locale.educationSection.desc}</p>
-        </header>
+      <div className="section-shell">
+        <SectionHead id="education-title" title={educationSection.title} desc={educationSection.desc} />
 
-        <div className="education-dossier">
-          <div className="education-dossier-bar" aria-hidden="true">
-            <span>MM—EDU</span>
-            <span>04 / 04</span>
-            <span>2021—2027</span>
+        <div className="split-layout split-layout-stage-start">
+          <div className="split-stage-column">
+            <AsciiStage id="stage-record" form="record" locale={locale} className="split-stage" />
           </div>
-          <ol className="education-list">
-            {locale.educationSection.items.map((item, index) => (
-              <li key={`${item.period}-${item.title}`} className="education-item" data-gsap-row>
-                <span className="education-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <time>{item.period}</time>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p className="education-institution">{item.institution}</p>
-                  <p className="education-description">{item.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="education-path" data-gsap-row>
-            <p>{locale.educationSection.pathLabel}</p>
-            <ol>
-              {EDUCATION_PATH.map((code, index) => (
-                <li key={code}>
-                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <strong>{code}</strong>
+
+          <div className="education-body">
+            <article className="education-master" data-reveal>
+              <p className="education-period">{master.period}</p>
+              <h3>{master.title}</h3>
+              <p className="education-institution">{master.institution}</p>
+              <p className="education-desc">{master.description}</p>
+
+              <p className="education-projects-label">{master.projectsLabel}</p>
+              <ul className="education-projects">
+                {masterProjects.map((project) => (
+                  <li key={project.id}>
+                    <a href={`#app-${project.id}`} className="education-project">
+                      <span>
+                        <small>{project.status}</small>
+                        <strong>{project.title}</strong>
+                      </span>
+                      <ArrowDownRight size={18} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+
+            <ol className="log log-compact">
+              {educationSection.items.map((item) => (
+                <li key={`${item.period}-${item.title}`} className="log-entry" data-reveal>
+                  <span className="log-period">{item.period}</span>
+                  <div className="log-body">
+                    <h3>{item.title}</h3>
+                    <p className="log-meta">{item.institution}</p>
+                    <p className="log-desc">{item.description}</p>
+                  </div>
                 </li>
               ))}
             </ol>

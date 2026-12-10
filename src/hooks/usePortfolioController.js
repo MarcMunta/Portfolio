@@ -8,9 +8,7 @@ import { usePortfolioAnimations } from './portfolio/usePortfolioAnimations';
 import { useThemePreference } from './portfolio/useThemePreference';
 
 export function usePortfolioController() {
-  const appRef = useRef(null);
   const mainRef = useRef(null);
-  const scrollProgressRef = useRef(null);
 
   const navigation = useNavigationState();
   const { language, setLanguage, contentRef } = useLanguagePreference();
@@ -18,12 +16,7 @@ export function usePortfolioController() {
 
   const locale = CONTENT_BY_LANGUAGE[language] || CONTENT_BY_LANGUAGE[DEFAULT_LANGUAGE];
 
-  usePortfolioAnimations({
-    appRef,
-    mainRef,
-    scrollProgressRef,
-    language,
-  });
+  usePortfolioAnimations({ mainRef, language });
 
   return {
     state: {
@@ -34,10 +27,8 @@ export function usePortfolioController() {
       theme,
     },
     refs: {
-      appRef,
       contentRef,
       mainRef,
-      scrollProgressRef,
     },
     data: {
       locale,

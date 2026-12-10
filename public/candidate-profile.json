@@ -2,7 +2,7 @@
   "name": "Marc Muntane Clara",
   "canonicalUrl": "https://marcmunta.github.io/Portfolio/",
   "portraitUrl": "https://marcmunta.github.io/Portfolio/images/profile/marc-muntane.jpg",
-  "positioning": "Junior product-minded developer who builds usable interfaces, local AI systems, and maintainable backends.",
+  "positioning": "Junior product-minded developer who builds usable interfaces, data and AI pipelines, and maintainable backends.",
   "targetRoles": [
     "Junior frontend or product developer",
     "Junior AI application developer",
@@ -15,9 +15,29 @@
     "Communicates scope, limits, and verification honestly"
   ],
   "coreStack": {
-    "productFrontend": ["React", "Next.js", "TypeScript", "Expo", "Responsive design"],
-    "ai": ["Python", "RAG", "Local AI", "Automation", "Evaluation"],
-    "backendData": ["Java", "Spring Boot", "REST APIs", "JPA", "SQL", "Testing"]
+    "productFrontend": [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Responsive design",
+      "Accessibility"
+    ],
+    "dataAi": [
+      "Python",
+      "pandas",
+      "DuckDB",
+      "Forecasting",
+      "Optimisation",
+      "Evaluation"
+    ],
+    "backend": [
+      "Java",
+      "Spring Boot",
+      "FastAPI",
+      "REST APIs",
+      "SQL",
+      "Testing"
+    ]
   },
   "education": [
     "2026-2027: Master's in AI & Big Data at STUCOM",
@@ -35,19 +55,23 @@
   ],
   "selectedProjects": [
     {
+      "name": "Rutia",
+      "url": "https://marcmunta.github.io/Proyecto-1/",
+      "repository": "https://github.com/MarcMunta/Proyecto-1",
+      "context": "Master's in AI & Big Data, project 1 · team project",
+      "evidence": "Cold-chain delivery planner: 133 orders in 46 routes with 10 trucks, 59.4% lower cost than one trip per order, Clarke-Wright savings and local search on real roads (OSRM) with EU driving rules."
+    },
+    {
+      "name": "Where to build a data centre?",
+      "url": "https://marcmunta.github.io/Proyecto-3/",
+      "repository": "https://github.com/MarcMunta/Proyecto-3",
+      "context": "Master's in AI & Big Data, project 3 · team project",
+      "evidence": "Decision support across 52 Spanish provinces and four data-centre types (5-300 MW), from public data to NPV, ROI, and payback, with a MapLibre map and live electricity and weather data."
+    },
+    {
       "name": "Klime",
       "url": "https://marcmunta.github.io/Klime/",
       "evidence": "Published multilingual ecommerce prototype with a 10-product catalogue, persistent cart and favourites, Supabase account foundation, and responsive validation."
-    },
-    {
-      "name": "ATLAS",
-      "url": "https://marcmunta.github.io/Atlas/",
-      "evidence": "Published local-first training PWA built with Expo, React Native Web, TypeScript, and IndexedDB or AsyncStorage persistence."
-    },
-    {
-      "name": "Fichestu",
-      "url": "https://github.com/MarcMunta/Fichestu-Backend",
-      "evidence": "Native Kotlin and Jetpack Compose client with a Spring Boot backend, JWT or Google auth, WebSocket, JPA, Flyway, and persistent data."
     }
   ],
   "curriculum": {
