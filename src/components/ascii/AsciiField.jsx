@@ -2,82 +2,50 @@
 
 import React, { useEffect, useRef } from 'react';
 
-import { DEFAULT_POINTS, SCREEN_STAGE, fieldStore } from '../../lib/ascii/fieldStore';
+import { fieldStore } from '../../lib/ascii/fieldStore';
 
-// The fixed canvas behind the whole page. Any element with `data-form="n"` is a
-// trigger: when it crosses the middle of the viewport the field takes form n,
-// drawn inside the first visible element named in its `data-stage` (a list of
-// ids, so a section can offer a desktop stage and a mobile one). On a phone most
-// sections end that list with the screen stage: the figure becomes a faint
-// backdrop behind the text instead of a small drawing between paragraphs.
+// The fixed canvas between the coloured grounds of the page and its text. Any
+// element with `data-figure` is a stage: while it is on screen the field prints
+// that figure inside it. Any element with `data-ground` is a sheet of coloured
+// paper; its inks are read from CSS (--field-*), so a figure crossing from one
+// ground to the next changes ink at the edge.
 
-function parseHex(value, fallback) {
+const SHEETS = { marc: 'images/ascii/marc.webp', hoodie: 'images/ascii/hoodie.webp' };
+const AWAY = -9999;
+
+function parseHex(value) {
   const hex = value.trim().replace('#', '');
-  if (!/^[0-9a-f]{6}$/i.test(hex)) return fallback;
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return [0.5, 0.5, 0.5];
   return [0, 2, 4].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255);
 }
 
-function readColors() {
-  const root = document.documentElement;
-  const styles = getComputedStyle(root);
-  const dark = root.dataset.theme === 'dark';
+function readInks(element) {
+  const styles = getComputedStyle(element);
+  const ink = (name) => parseHex(styles.getPropertyValue(`--field-${name}`));
   return {
-    ink: parseHex(styles.getPropertyValue('--field-ink'), dark ? [0.91, 0.9, 0.86] : [0.07, 0.07, 0.07]),
-    signal: parseHex(styles.getPropertyValue('--signal'), [0.85, 0.27, 0.1]),
-    opacity: dark ? 0.92 : 0.88,
-    dark,
+    tone: Number.parseFloat(styles.getPropertyValue('--field-tone')) || 0,
+    dark: ink('dark'),
+    light: ink('light'),
+    mid: ink('mid'),
+    signal: ink('signal'),
   };
 }
 
-// A stage may ask, through the CSS property --field-fit, for its figure to cover
-// it rather than fit inside it (the phone's portrait poster crops the empty
-// sides of the photo). Read once per element and again after a resize.
-let fitCache = new WeakMap();
-const fitOf = (element) => {
-  if (!fitCache.has(element)) {
-    const fit = getComputedStyle(element).getPropertyValue('--field-fit').trim();
-    fitCache.set(element, fit === 'cover' ? 'cover' : 'contain');
-  }
-  return fitCache.get(element);
-};
-
-const rectOf = (element) => {
-  const rect = element.getBoundingClientRect();
-  return { x: rect.left, y: rect.top, w: rect.width, h: rect.height, fit: fitOf(element) };
-};
-
-function resolveStage(trigger) {
-  const ids = (trigger.dataset.stage || '').split(/\s+/).filter(Boolean);
-  for (const id of ids) {
-    const element = document.getElementById(id);
-    if (element && element.offsetWidth > 0 && element.offsetHeight > 0) return element;
-  }
-  return null;
-}
-
-// The hero portrait: a 256x512 sheet with the photo on top and, below, its
-// tone, subject mask and edges (scripts/gen_portrait.py). Relative, so it
-// resolves under the GitHub Pages base path too.
-const PORTRAIT_SRC = 'images/profile/marc-ascii.png';
-
-async function loadPortrait() {
-  try {
-    const image = new Image();
-    image.decoding = 'async';
-    image.src = PORTRAIT_SRC;
-    await image.decode();
-    const width = image.naturalWidth;
-    const half = Math.floor(image.naturalHeight / 2);
-    const surface = document.createElement('canvas');
-    surface.width = width;
-    surface.height = image.naturalHeight;
-    const context = surface.getContext('2d', { willReadFrequently: true });
-    context.drawImage(image, 0, 0);
-    const { data } = context.getImageData(0, half, width, half);
-    return { image, portrait: { width, height: half, data } };
-  } catch {
-    return { image: null, portrait: null };
-  }
+async function loadSheets() {
+  const entries = await Promise.all(
+    Object.entries(SHEETS).map(async ([name, src]) => {
+      try {
+        const image = new Image();
+        image.decoding = 'async';
+        image.src = src;
+        await image.decode();
+        return [name, image];
+      } catch {
+        return [name, null];
+      }
+    })
+  );
+  return Object.fromEntries(entries);
 }
 
 function webglAvailable() {
@@ -96,207 +64,205 @@ export function AsciiField() {
     const root = document.documentElement;
     if (!canvas) return undefined;
 
-    if (!webglAvailable()) {
+    const giveUp = () => {
       fieldStore.set({ status: 'unsupported' });
       root.dataset.field = 'off';
+    };
+    if (!webglAvailable()) {
+      giveUp();
       return undefined;
     }
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = window.matchMedia('(pointer: fine)');
     const cleanups = [];
+    const listen = (target, type, handler, options) => {
+      target.addEventListener(type, handler, options);
+      cleanups.push(() => target.removeEventListener(type, handler, options));
+    };
+
     let engine = null;
     let disposed = false;
-    let triggers = [];
-    let triggersDirty = true;
-    let activeTrigger = null;
-    let autoLens = false;
+    let stages = [];
+    let grounds = [];
+    let inks = new WeakMap();
+    let dirty = true;
     let touchUntil = 0;
+    let portrait = null;
+    const seen = new WeakSet();
 
     const mutation = new MutationObserver(() => {
-      triggersDirty = true;
+      dirty = true;
       engine?.wake();
     });
     mutation.observe(document.body, { childList: true, subtree: true });
     cleanups.push(() => mutation.disconnect());
 
+    const inksOf = (element) => {
+      if (!inks.has(element)) inks.set(element, readInks(element));
+      return inks.get(element);
+    };
+
     const onFrame = (now, time) => {
-      if (triggersDirty) {
-        triggers = Array.from(document.querySelectorAll('[data-form]'));
-        triggersDirty = false;
+      if (dirty) {
+        stages = Array.from(document.querySelectorAll('[data-figure]'));
+        grounds = Array.from(document.querySelectorAll('[data-ground]'));
+        dirty = false;
       }
+      const { innerWidth, innerHeight } = window;
+      const onScreen = (rect) =>
+        rect.width > 1 && rect.height > 1 && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
 
-      // Every form follows its own stage, so one scrolling out of view carries
-      // its points with it until they leave for the next one.
-      const line = window.innerHeight * 0.5;
-      let best = null;
-      let bestHeight = Infinity;
-      let activeStage = null;
-      for (const element of triggers) {
-        const form = Number(element.dataset.form) || 0;
-        const stage = resolveStage(element);
-        engine.setStage(form, stage ? rectOf(stage) : null);
-
+      const sheets = [];
+      grounds.forEach((element) => {
         const rect = element.getBoundingClientRect();
-        if (rect.height > 0 && rect.top <= line && rect.bottom > line && rect.height < bestHeight) {
-          best = element;
-          bestHeight = rect.height;
-          activeStage = stage;
+        if (!onScreen(rect)) return;
+        sheets.push({ x: rect.left, y: rect.top, w: rect.width, h: rect.height, ...inksOf(element) });
+      });
+      engine.setGrounds(sheets);
+
+      portrait = null;
+      const shown = [];
+      stages.forEach((element) => {
+        const rect = element.getBoundingClientRect();
+        if (!onScreen(rect)) {
+          seen.delete(element);
+          return;
         }
-      }
+        // A figure gathers once a good part of its stage is in view and lets go
+        // when almost none of it is left.
+        const visible = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
+        const share = visible / Math.min(rect.height, innerHeight);
+        if (share > 0.3) seen.add(element);
+        else if (share < 0.06) seen.delete(element);
 
-      const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      if (atBottom && triggers.length) {
-        best = triggers[triggers.length - 1];
-        activeStage = resolveStage(best);
-      }
-      if (best) activeTrigger = best;
-      else if (!activeTrigger) activeTrigger = triggers[0] || null;
-      if (!activeTrigger) return;
+        const ground = element.closest('[data-ground]');
+        const stage = {
+          id: element.id,
+          figure: element.dataset.figure,
+          seen: seen.has(element),
+          tone: ground ? inksOf(ground).tone : 1,
+          x: rect.left,
+          y: rect.top,
+          w: rect.width,
+          h: rect.height,
+        };
+        if (stage.figure === 'portrait') portrait = stage;
+        shown.push(stage);
+      });
+      engine.setStages(shown);
 
-      const form = Number(activeTrigger.dataset.form) || 0;
-      const stage = (best && activeStage) || resolveStage(activeTrigger);
-      const placement = stage?.id === SCREEN_STAGE ? 'screen' : 'inline';
-      engine.setForm(form);
-      fieldStore.set({ activeForm: form, stage: placement });
-      if (root.dataset.fieldStage !== placement) root.dataset.fieldStage = placement;
-
-      // A finger on the portrait holds the lens (see onTouch). Without one, and
-      // without a mouse, the lens wanders over the face by itself.
-      if (now < touchUntil) return;
-      if (!finePointer.matches && !motionQuery.matches) {
-        if (form === 0 && stage) {
-          const rect = rectOf(stage);
-          autoLens = true;
-          engine.setPointer(
-            rect.x + rect.w * (0.5 + 0.3 * Math.sin(time * 0.5)),
-            rect.y + rect.h * (0.5 + 0.26 * Math.sin(time * 0.37 + 1.1)),
-            true
-          );
-        } else if (autoLens) {
-          autoLens = false;
-          engine.setPointer(-9999, -9999, false);
-        }
-      } else if (autoLens) {
-        autoLens = false;
-        engine.setPointer(-9999, -9999, false);
-      }
+      // Without a mouse the lens crosses the face by itself now and then, unless
+      // a finger is holding it.
+      if (finePointer.matches || motionQuery.matches || now < touchUntil) return;
+      const turn = time % 9;
+      if (portrait && turn > 3 && turn < 6.6) {
+        const t = (turn - 3) / 3.6;
+        engine.setLens(
+          portrait.x + portrait.w * (0.34 + 0.32 * t),
+          portrait.y + portrait.h * (0.44 + 0.1 * Math.sin(t * 5)),
+          true
+        );
+      } else engine.setLens(AWAY, AWAY, false);
     };
 
     const start = async () => {
-      const [{ createAsciiEngine }, { buildForms }, { image, portrait }] = await Promise.all([
+      const [{ createAsciiEngine }, { createFigures }, sheets] = await Promise.all([
         import('../../lib/ascii/engine'),
-        import('../../lib/ascii/forms'),
-        loadPortrait(),
+        import('../../lib/ascii/figures'),
+        loadSheets(),
       ]);
       const family = getComputedStyle(root).getPropertyValue('--font-mono').trim() || 'monospace';
       try {
-        await document.fonts?.load(`500 16px ${family}`);
+        await document.fonts?.load(`600 16px ${family}`);
       } catch {
         // The atlas falls back to whatever monospace face is available.
       }
       if (disposed) return;
 
-      const count = window.innerWidth < 700 ? 7000 : DEFAULT_POINTS;
+      const figures = createFigures({ sheets, small: window.innerWidth < 700 });
       try {
         engine = createAsciiEngine({
           canvas,
-          forms: buildForms(count, { portrait }),
-          count,
+          figures,
           fontFamily: family,
-          image,
           reducedMotion: motionQuery.matches,
           onFrame,
+          onResize: (measured) => fieldStore.set(measured),
         });
       } catch {
-        fieldStore.set({ status: 'unsupported' });
-        root.dataset.field = 'off';
+        giveUp();
         return;
       }
-
-      engine.setColors(readColors());
       engine.setPaused(fieldStore.get().paused);
-      fieldStore.set({ status: 'running', points: count });
+      fieldStore.set({ status: 'running' });
       root.dataset.field = 'on';
-    };
 
+      // The other figures are built one by one in idle moments, before the
+      // visitor scrolls to them.
+      const idle = window.requestIdleCallback || ((callback) => window.setTimeout(callback, 200));
+      const prepare = () => {
+        const [next] = figures.rest();
+        if (disposed || !next) return;
+        figures.get(next);
+        idle(prepare);
+      };
+      window.setTimeout(() => idle(prepare), 1800);
+    };
     start();
 
-    const onScroll = () => engine?.wake();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    cleanups.push(() => window.removeEventListener('scroll', onScroll));
+    const inside = (x, y) =>
+      portrait && x > portrait.x && x < portrait.x + portrait.w && y > portrait.y && y < portrait.y + portrait.h;
 
-    let resizeTimer = 0;
-    const onResize = () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => {
-        fitCache = new WeakMap();
-        engine?.resize();
-      }, 140);
-    };
-    window.addEventListener('resize', onResize);
-    cleanups.push(() => {
-      window.removeEventListener('resize', onResize);
-      window.clearTimeout(resizeTimer);
+    listen(window, 'scroll', () => engine?.wake(), { passive: true });
+    listen(window, 'pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || !engine) return;
+      engine.setPointer((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
+      engine.setLens(event.clientX, event.clientY, Boolean(inside(event.clientX, event.clientY)));
+    }, { passive: true });
+    listen(document, 'pointerout', (event) => {
+      if (event.relatedTarget || !engine) return;
+      engine.setPointer(0, 0);
+      engine.setLens(AWAY, AWAY, false);
     });
 
-    const onPointerMove = (event) => {
-      if (event.pointerType !== 'mouse') return;
-      engine?.setPointer(event.clientX, event.clientY, true);
-    };
-    const onPointerOut = (event) => {
-      if (event.relatedTarget) return;
-      engine?.setPointer(-9999, -9999, false);
-    };
-    // Touch has no hover, so on the portrait the lens follows the finger, also
+    // Touch has no hover: on the portrait the lens follows the finger, also
     // while it scrolls the page, and lets go a moment after it lifts.
     const onTouch = (event) => {
       const touch = event.touches[0];
-      if (!touch || !engine || fieldStore.get().activeForm !== 0) return;
-      const stage = document.getElementById('stage-portrait');
-      if (!stage) return;
-      const rect = stage.getBoundingClientRect();
-      const { clientX: x, clientY: y } = touch;
-      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+      if (!touch || !engine || !inside(touch.clientX, touch.clientY)) return;
       touchUntil = performance.now() + 1600;
-      autoLens = true;
-      engine.setPointer(x, y, true);
+      engine.setLens(touch.clientX, touch.clientY, true);
       engine.wake();
     };
-    window.addEventListener('touchstart', onTouch, { passive: true });
-    window.addEventListener('touchmove', onTouch, { passive: true });
-    cleanups.push(() => {
-      window.removeEventListener('touchstart', onTouch);
-      window.removeEventListener('touchmove', onTouch);
-    });
+    listen(window, 'touchstart', onTouch, { passive: true });
+    listen(window, 'touchmove', onTouch, { passive: true });
 
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    document.addEventListener('pointerout', onPointerOut);
-    cleanups.push(() => {
-      window.removeEventListener('pointermove', onPointerMove);
-      document.removeEventListener('pointerout', onPointerOut);
+    let resizeTimer = 0;
+    listen(window, 'resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        inks = new WeakMap();
+        engine?.resize();
+      }, 140);
     });
+    cleanups.push(() => window.clearTimeout(resizeTimer));
 
-    const themeObserver = new MutationObserver(() => engine?.setColors(readColors()));
+    const themeObserver = new MutationObserver(() => {
+      inks = new WeakMap();
+      engine?.wake();
+    });
     themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     cleanups.push(() => themeObserver.disconnect());
 
-    const onMotionChange = () => engine?.setReduced(motionQuery.matches);
-    motionQuery.addEventListener('change', onMotionChange);
-    cleanups.push(() => motionQuery.removeEventListener('change', onMotionChange));
-
-    cleanups.push(fieldStore.subscribe((state) => engine?.setPaused(state.paused)));
-
-    const onVisibility = () => {
+    listen(motionQuery, 'change', () => engine?.setReduced(motionQuery.matches));
+    listen(document, 'visibilitychange', () => {
       if (!document.hidden) engine?.wake();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    cleanups.push(() => document.removeEventListener('visibilitychange', onVisibility));
+    });
+    cleanups.push(fieldStore.subscribe((state) => engine?.setPaused(state.paused)));
 
     return () => {
       disposed = true;
-      delete root.dataset.fieldStage;
       cleanups.forEach((cleanup) => cleanup());
       engine?.dispose();
       engine = null;
@@ -306,7 +272,6 @@ export function AsciiField() {
   return (
     <div className="ascii-field" aria-hidden="true">
       <canvas ref={canvasRef} />
-      <div id={SCREEN_STAGE} className="ascii-screen-stage" />
     </div>
   );
 }

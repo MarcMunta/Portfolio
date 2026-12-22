@@ -39,7 +39,7 @@ The portfolio presents a developer through working products and bounded evidence
 ## Brand Commitments
 
 - Use the name Marc Muntané Clarà and Marc's real portrait.
-- The identity is an ASCII point field that resolves into Marc's portrait and then into each project; it must keep pause, reduced-motion, and no-WebGL fallbacks.
+- The identity is lit 3D figures printed in ASCII with two inks on coloured paper, from Marc's portrait to each project; it must keep pause, reduced-motion, and no-WebGL fallbacks.
 - The user explicitly wants a visually spectacular, creative portfolio and grants freedom to replace the current composition.
 
 ## Evidence on Hand

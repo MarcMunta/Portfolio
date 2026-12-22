@@ -8,7 +8,7 @@ export const LANGUAGE_OPTIONS = [
 
 // Each discipline is proven by one application and drawn as one figure of the
 // field: product (Klime), data (the data-centre map) and systems (Rutia).
-export const DISCIPLINE_FORM = { blue: 'product', yellow: 'data', red: 'systems' };
+export const DISCIPLINE_FIGURE = { blue: 'product', yellow: 'data', red: 'systems' };
 
 const LOCALE_DATA = {
   es: {
@@ -40,7 +40,6 @@ const LOCALE_DATA = {
       evidence: 'Qué puedes comprobar',
       masterBadge: 'Máster IA & Big Data',
       skipToContent: 'Saltar al contenido',
-      sheet: 'Hoja',
     },
     hero: {
       availability: 'Disponible para oportunidades junior',
@@ -53,20 +52,17 @@ const LOCALE_DATA = {
       viewProjects: 'Ver aplicaciones',
       downloadCv: 'Descargar CV',
       portraitAlt: 'Retrato de Marc Muntané Clarà',
-      hint: 'Pasa el cursor por el retrato: la lente lo lee como datos.',
-      touchHint: 'Desliza el dedo por el retrato: la lente lo lee como datos.',
-      scrollHint: 'Desliza',
+      hint: 'Pasa el cursor por el retrato: la lente enseña la foto.',
+      touchHint: 'Desliza el dedo por el retrato: la lente enseña la foto.',
     },
     figures: {
-      portrait: 'Autorretrato en {points} puntos. Cada proyecto de esta página se dibuja igual.',
-      rutia: 'Las {routes} rutas de Rutia sobre las provincias. Los pulsos salen de la base de Mataró.',
+      portrait: 'Autorretrato en caracteres. Esta ventana se imprime con {cells}, en dos tintas.',
+      rutia: 'Las {routes} rutas de Rutia sobre el relieve de España. Todas salen de la base de Mataró.',
       cpd: 'Los {sites} municipios que puntúa el mapa CPD. La altura es la puntuación; en color, los {viable} viables.',
-      klime: 'Una prenda del catálogo de Klime, recorrida por la línea de escaneo.',
-      product: 'Producto: una interfaz completa, de la barra de ventana al botón de acción.',
-      data: 'Datos: una serie real, su previsión y la banda de lo que aún no se sabe.',
-      systems: 'Sistemas: tres servicios apilados; las luces marcan su estado.',
-      trajectory: 'Seis experiencias en una doble hélice, de la más reciente a la primera.',
-      record: 'El expediente: Máster en IA y Big Data, 2026 — 2027.',
+      klime: 'Una sudadera del catálogo de Klime, dibujada como un estudio de pliegues.',
+      product: 'Producto: una pantalla separada en capas, de la ventana al botón.',
+      data: 'Datos: nueve series en el tiempo. En color, lo que aún es previsión.',
+      systems: 'Sistemas: tres armarios de servicios. Cada luz marca un estado.',
       signature: 'La firma: la ruta MM, del primer punto al último.',
     },
     projectsSection: {
@@ -233,7 +229,7 @@ const LOCALE_DATA = {
     footer: {
       githubAria: 'Abrir GitHub de Marc Muntané',
       linkedinAria: 'Abrir LinkedIn de Marc Muntané',
-      colophon: 'Cada figura se dibuja con los mismos {points} puntos, a partir de datos reales de los proyectos.',
+      colophon: 'Figuras 3D impresas en ASCII en tu navegador. Rutas, municipios y prenda salen de los proyectos.',
     },
   },
   ca: {
@@ -265,7 +261,6 @@ const LOCALE_DATA = {
       evidence: 'Què pots comprovar',
       masterBadge: 'Màster IA & Big Data',
       skipToContent: 'Saltar al contingut',
-      sheet: 'Full',
     },
     hero: {
       availability: 'Disponible per a oportunitats junior',
@@ -278,20 +273,17 @@ const LOCALE_DATA = {
       viewProjects: 'Veure aplicacions',
       downloadCv: 'Descarregar CV',
       portraitAlt: 'Retrat de Marc Muntané Clarà',
-      hint: 'Passa el cursor pel retrat: la lent el llegeix com a dades.',
-      touchHint: 'Llisca el dit pel retrat: la lent el llegeix com a dades.',
-      scrollHint: 'Llisca',
+      hint: 'Passa el cursor pel retrat: la lent ensenya la foto.',
+      touchHint: 'Llisca el dit pel retrat: la lent ensenya la foto.',
     },
     figures: {
-      portrait: 'Autoretrat en {points} punts. Cada projecte d’aquesta pàgina es dibuixa igual.',
-      rutia: 'Les {routes} rutes de Rutia sobre les províncies. Els polsos surten de la base de Mataró.',
+      portrait: 'Autoretrat en caràcters. Aquesta finestra s’imprimeix amb {cells}, en dues tintes.',
+      rutia: 'Les {routes} rutes de Rutia sobre el relleu d’Espanya. Totes surten de la base de Mataró.',
       cpd: 'Els {sites} municipis que puntua el mapa CPD. L’alçada és la puntuació; en color, els {viable} viables.',
-      klime: 'Una peça del catàleg de Klime, recorreguda per la línia d’escaneig.',
-      product: 'Producte: una interfície completa, de la barra de finestra al botó d’acció.',
-      data: 'Dades: una sèrie real, la seva previsió i la banda del que encara no se sap.',
-      systems: 'Sistemes: tres serveis apilats; els llums marquen el seu estat.',
-      trajectory: 'Sis experiències en una doble hèlix, de la més recent a la primera.',
-      record: 'L’expedient: Màster en IA i Big Data, 2026 — 2027.',
+      klime: 'Una dessuadora del catàleg de Klime, dibuixada com un estudi de plecs.',
+      product: 'Producte: una pantalla separada en capes, de la finestra al botó.',
+      data: 'Dades: nou sèries en el temps. En color, el que encara és previsió.',
+      systems: 'Sistemes: tres armaris de serveis. Cada llum marca un estat.',
       signature: 'La signatura: la ruta MM, del primer punt a l’últim.',
     },
     projectsSection: {
@@ -458,7 +450,7 @@ const LOCALE_DATA = {
     footer: {
       githubAria: 'Obrir el GitHub de Marc Muntané',
       linkedinAria: 'Obrir el LinkedIn de Marc Muntané',
-      colophon: 'Cada figura es dibuixa amb els mateixos {points} punts, a partir de dades reals dels projectes.',
+      colophon: 'Figures 3D impreses en ASCII al teu navegador. Rutes, municipis i peça surten dels projectes.',
     },
   },
   en: {
@@ -490,7 +482,6 @@ const LOCALE_DATA = {
       evidence: 'What you can verify',
       masterBadge: 'AI & Big Data Master’s',
       skipToContent: 'Skip to content',
-      sheet: 'Sheet',
     },
     hero: {
       availability: 'Open to junior opportunities',
@@ -503,20 +494,17 @@ const LOCALE_DATA = {
       viewProjects: 'View applications',
       downloadCv: 'Download CV',
       portraitAlt: 'Portrait of Marc Muntané Clarà',
-      hint: 'Move the cursor over the portrait: the lens reads it as data.',
-      touchHint: 'Drag a finger across the portrait: the lens reads it as data.',
-      scrollHint: 'Scroll',
+      hint: 'Move the cursor over the portrait: the lens shows the photo.',
+      touchHint: 'Drag a finger across the portrait: the lens shows the photo.',
     },
     figures: {
-      portrait: 'Self-portrait in {points} points. Every project on this page is drawn the same way.',
-      rutia: 'Rutia’s {routes} routes over the provinces. The pulses leave the Mataró depot.',
+      portrait: 'Self-portrait in characters. This window is printed with {cells} of them, in two inks.',
+      rutia: 'Rutia’s {routes} routes over the relief of Spain. They all leave the Mataró depot.',
       cpd: 'The {sites} municipalities scored by the data-centre map. Height is the score; in colour, the {viable} viable ones.',
-      klime: 'A garment from the Klime catalogue, swept by the scan line.',
-      product: 'Product: a complete interface, from the window bar to the call to action.',
-      data: 'Data: a real series, its forecast and the band of what is not known yet.',
-      systems: 'Systems: three stacked services; the lights show their state.',
-      trajectory: 'Six roles on a double helix, from the latest down to the first.',
-      record: 'The record: Master’s in AI & Big Data, 2026 — 2027.',
+      klime: 'A hoodie from the Klime catalogue, drawn as a study of folds.',
+      product: 'Product: a screen taken apart into layers, from the window to the button.',
+      data: 'Data: nine series over time. In colour, what is still a forecast.',
+      systems: 'Systems: three racks of services. Each light marks a state.',
       signature: 'The signature: the MM route, from the first point to the last.',
     },
     projectsSection: {
@@ -683,7 +671,7 @@ const LOCALE_DATA = {
     footer: {
       githubAria: 'Open Marc Muntané’s GitHub',
       linkedinAria: 'Open Marc Muntané’s LinkedIn',
-      colophon: 'Every figure is drawn with the same {points} points, from the projects’ real data.',
+      colophon: '3D figures printed in ASCII in your browser. Routes, municipalities and garment come from the projects.',
     },
   },
 };

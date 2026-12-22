@@ -11,7 +11,7 @@ export function usePortfolioController() {
   const mainRef = useRef(null);
 
   const navigation = useNavigationState();
-  const { language, setLanguage, contentRef } = useLanguagePreference();
+  const { language, setLanguage } = useLanguagePreference();
   const { theme, toggleTheme } = useThemePreference();
 
   const locale = CONTENT_BY_LANGUAGE[language] || CONTENT_BY_LANGUAGE[DEFAULT_LANGUAGE];
@@ -27,7 +27,6 @@ export function usePortfolioController() {
       theme,
     },
     refs: {
-      contentRef,
       mainRef,
     },
     data: {

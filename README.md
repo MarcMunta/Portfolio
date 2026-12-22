@@ -13,11 +13,11 @@ Cada caso resume aportación, evidencia y enlaces útiles. El contenido está di
 ## Stack del portfolio
 
 - Next.js 15 y React 19, CSS propio.
-- Identidad ASCII “del ruido a la forma”: una sola nube de 14.000 puntos (7.000 en móvil) en WebGL (three.js) detrás de toda la página que se convierte en cada figura: el autorretrato, las rutas de Rutia, el mapa CPD, la prenda de Klime, una previsión con su banda de incertidumbre, la hélice de la trayectoria y la firma MM.
-- El campo se dibuja en tres pasadas: puntos a un buffer de densidad y dirección, una pasada por celda que elige el glifo (rampa de tono medida en la fuente, líneas `-/|\` donde los puntos llevan una dirección, dígitos bajo la lente) y el estampado final desde un atlas de glifos.
-- El retrato sale de la foto real con `scripts/gen_portrait.py` (tono local, máscara del sujeto y bordes); con el cursor, la lente lo lee como datos y revela el color de la foto.
-- Schibsted Grotesk y JetBrains Mono mediante `next/font`; GSAP para los títulos que se decodifican y el scroll.
-- Respeta `prefers-reduced-motion` y se puede pausar; sin WebGL los escenarios se recogen y la página queda con sus capturas reales.
+- Identidad «Dos tintas»: una serie de carteles sobre papel de color. En cada uno, una escena 3D iluminada (three.js) se imprime como texto en dos tintas, una oscura para las sombras y otra clara para las luces.
+- El motor (`src/lib/ascii/engine.js`) trabaja en tres pasadas: renderiza la figura a 4x6 píxeles por carácter, elige para cada celda la tinta y el carácter ASCII cuya forma más se parece a lo que tiene detrás, y estampa el resultado desde un atlas de JetBrains Mono.
+- Figuras (`src/lib/ascii/figures/`): el retrato y la sudadera de Klime salen de fotos con relieve (`scripts/gen_sheets.py`); las rutas de Rutia y los municipios del mapa CPD, de los datos de los proyectos (`scripts/gen_plot.py`). El relieve de España y las series de «Datos» son ilustrativos.
+- Special Gothic Expanded One, Schibsted Grotesk y JetBrains Mono mediante `next/font`.
+- Respeta `prefers-reduced-motion` y se puede pausar; sin WebGL la portada enseña el retrato impreso y el resto de figuras se recogen.
 - CV dual: los tres diseños Canva originales para lectura humana y una versión ATS de una columna para procesos de selección.
 - Selector accesible, previsualizaciones reales y packs trilingües ES/CA/EN sin alterar los colores del documento.
 - Export estático para GitHub Pages.

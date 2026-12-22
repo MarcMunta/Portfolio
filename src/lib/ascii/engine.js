@@ -1,11 +1,9 @@
 import {
   AddEquation,
-  BufferAttribute,
-  BufferGeometry,
   CanvasTexture,
   CustomBlending,
-  DynamicDrawUsage,
-  HalfFloatType,
+  DataTexture,
+  FloatType,
   LinearFilter,
   Mesh,
   NearestFilter,
@@ -14,11 +12,9 @@ import {
   OneMinusSrcAlphaFactor,
   OrthographicCamera,
   PlaneGeometry,
-  Points,
   RGBAFormat,
   Scene,
   ShaderMaterial,
-  Texture,
   UnsignedByteType,
   Vector2,
   Vector3,
@@ -27,49 +23,23 @@ import {
   WebGLRenderTarget,
 } from 'three';
 
-import { DIGITS, LINES, TONES } from './glyphs';
+import { PRINTABLE } from './glyphs';
 
-// The field is drawn in three passes.
-//  1. Every point is rendered as one pixel into a target where one pixel is one
-//     character cell. Each cell gathers how much ink falls in it (alpha), how
-//     much of that ink is accent (red) and which way the points run (green and
-//     blue hold the doubled angle, so opposite directions agree).
-//  2. A pass at cell resolution decides each cell: a line glyph where the
-//     points run one way, a tone glyph (sorted by measured ink) elsewhere,
-//     digits under the lens. The hero also reads a photo here, so the portrait
-//     has exact tones and its contours become line glyphs.
-//  3. A full-screen pass stamps each cell's glyph from an atlas set in the
-//     site's own mono face.
-// The simulation runs on the CPU: every point chases its target in the active
-// form with a damped spring, so switching forms is a physical morph.
+// The field prints lit 3D scenes as text, in three passes.
+//  1. Every figure on screen is rendered into a small target where 4x6 pixels
+//     make one character cell. It stores light (red), accent (green), how
+//     assembled the figure is (blue) and coverage (alpha).
+//  2. Each cell compares that light with the ground it is printed on. What is
+//     darker than the ground is printed in the dark ink and what is lighter in
+//     the light one, the way a drawing on toned paper uses charcoal and chalk.
+//     The cell is split in six regions and the character whose own ink falls
+//     closest to those six values wins, so contours stay sharp.
+//  3. A full-screen pass stamps the characters from an atlas set in the site's
+//     mono face, in the inks of the ground each cell lies on.
 
-const GLYPHS = TONES + LINES + DIGITS;
-const LINE_BASE = TONES.length;
-const DIGIT_BASE = TONES.length + LINES.length;
-const LUT_SIZE = 32;
-const DAMPING = 0.84;
-const POINT_ALPHA = 0.15;
-
-const POINTS_VERTEX = /* glsl */ `
-  attribute float aWeight;
-  attribute float aSignal;
-  attribute vec2 aDir;
-  uniform float uAlpha;
-  varying vec4 vInk;
-  void main() {
-    float w = aWeight * uAlpha;
-    vInk = vec4(aSignal * w, w * (1.0 + aDir.x) * 0.5, w * (1.0 + aDir.y) * 0.5, w);
-    gl_PointSize = 1.0;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const POINTS_FRAGMENT = /* glsl */ `
-  varying vec4 vInk;
-  void main() {
-    gl_FragColor = vInk;
-  }
-`;
+const SUB_X = 4;
+const SUB_Y = 6;
+export const MAX_GROUNDS = 8;
 
 const QUAD_VERTEX = /* glsl */ `
   void main() {
@@ -77,223 +47,202 @@ const QUAD_VERTEX = /* glsl */ `
   }
 `;
 
+const VEIL_FRAGMENT = /* glsl */ `
+  uniform float uPresence;
+  void main() {
+    gl_FragColor = vec4(0.0, 0.0, uPresence, 0.0);
+  }
+`;
+
+const GROUND_LOOKUP = /* glsl */ `
+  uniform int uGrounds;
+  uniform vec4 uGroundRect[${MAX_GROUNDS}];
+  int groundAt(vec2 p) {
+    int found = 0;
+    for (int i = 0; i < ${MAX_GROUNDS}; i++) {
+      if (i >= uGrounds) break;
+      vec4 r = uGroundRect[i];
+      if (p.x >= r.x && p.y >= r.y && p.x < r.z && p.y < r.w) found = i;
+    }
+    return found;
+  }
+`;
+
 const CELLS_FRAGMENT = /* glsl */ `
   precision highp float;
+  precision highp int;
   uniform sampler2D uScene;
-  uniform sampler2D uImage;
+  uniform sampler2D uShapes;
   uniform vec2 uGrid;
-  uniform vec2 uCell;
-  uniform float uGain;
-  uniform vec4 uImageRect;
-  uniform float uImageMix;
-  uniform float uImageDark;
-  uniform vec3 uPointer;
-  uniform float uLens;
-  uniform float uToneLut[${LUT_SIZE}];
-  uniform float uDigitLut[10];
-  uniform float uLineBase;
+  uniform float uTime;
+  uniform float uGroundTone[${MAX_GROUNDS}];
+  ${GROUND_LOOKUP}
 
-  vec4 sceneAt(vec2 cell) {
-    return texture2D(uScene, vec2((cell.x + 0.5) / uGrid.x, 1.0 - (cell.y + 0.5) / uGrid.y));
+  float hash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  float cloud(vec2 p) {
+    return noise(p) * 0.6 + noise(p * 2.3 + 7.1) * 0.28 + noise(p * 5.1 + 3.7) * 0.12;
   }
 
-  vec3 dataAt(vec2 uv) {
-    return texture2D(uImage, clamp(uv, vec2(0.0, 0.002), vec2(1.0, 0.498))).rgb;
-  }
-
-  // Ink, subject mask and edge strength of the portrait over one cell.
-  vec3 imageAt(vec2 cell) {
-    vec2 local = (cell + 0.5 - uImageRect.xy) / uImageRect.zw;
-    if (local.x < 0.0 || local.y < 0.0 || local.x > 1.0 || local.y > 1.0) return vec3(0.0);
-    vec2 uv = vec2(local.x, 0.5 * (1.0 - local.y));
-    vec2 q = vec2(0.25 / uImageRect.z, 0.125 / uImageRect.w);
-    vec3 d = (dataAt(uv + vec2(-q.x, -q.y)) + dataAt(uv + vec2(q.x, -q.y))
-            + dataAt(uv + vec2(-q.x, q.y)) + dataAt(uv + vec2(q.x, q.y))) * 0.25;
-    // An S-curve on top of each theme's mapping keeps skin quiet and lets the
-    // features (brows, eyes, nostrils, lips) carry the drawing.
-    float light = pow(1.0 - d.r, 1.5);
-    float dark = pow(d.r, 1.7);
-    float ink = mix(light, dark, uImageDark);
-    ink = mix(ink, ink * ink * (3.0 - 2.0 * ink), 0.55);
-    return vec3(ink * d.g, d.g, d.b * d.g);
-  }
-
-  // A horizontal, rising, vertical or falling line glyph for a direction (y up).
-  float lineGlyph(vec2 dir) {
-    float a = atan(dir.y, dir.x);
-    if (a < 0.0) a += 3.14159265;
-    if (a < 0.36 || a > 2.78) return uLineBase;
-    if (abs(a - 1.5708) < 0.46) return uLineBase + 2.0;
-    return a < 1.5708 ? uLineBase + 1.0 : uLineBase + 3.0;
+  vec4 texel(ivec2 cell, int x, int y) {
+    ivec2 size = ivec2(uGrid) * ivec2(${SUB_X}, ${SUB_Y});
+    ivec2 at = ivec2(cell.x * ${SUB_X} + x, size.y - 1 - (cell.y * ${SUB_Y} + y));
+    if (at.x < 0 || at.y < 0 || at.x >= size.x || at.y >= size.y) return vec4(0.0);
+    return texelFetch(uScene, at, 0);
   }
 
   void main() {
     vec2 cell = vec2(floor(gl_FragCoord.x), uGrid.y - 1.0 - floor(gl_FragCoord.y));
+    gl_FragColor = vec4(0.0);
 
-    vec4 acc = sceneAt(cell) + (sceneAt(cell + vec2(1.0, 0.0)) + sceneAt(cell - vec2(1.0, 0.0))
-             + sceneAt(cell + vec2(0.0, 1.0)) + sceneAt(cell - vec2(0.0, 1.0))) * 0.14;
-    float d = acc.a;
-    float safe = max(d, 0.0001);
-    float points = 1.0 - exp(-d * uGain);
-    float signal = clamp(acc.r / safe, 0.0, 1.0);
-    vec2 orient = vec2(2.0 * acc.g - d, 2.0 * acc.b - d) / safe;
-    float coherence = length(orient);
+    float presence = texel(ivec2(cell), 2, 3).b;
+    if (presence < 0.004) return;
+    float ground = uGroundTone[groundAt(cell + 0.5)];
 
-    float image = 0.0;
-    float edge = 0.0;
-    vec2 edgeDir = vec2(0.0);
-    if (uImageMix > 0.001) {
-      vec3 here = imageAt(cell);
-      image = here.x * uImageMix;
-      edge = here.z;
-      if (edge > 0.3) {
-        float l = imageAt(cell - vec2(1.0, 0.0)).x;
-        float r = imageAt(cell + vec2(1.0, 0.0)).x;
-        float u = imageAt(cell - vec2(0.0, 1.0)).x;
-        float b = imageAt(cell + vec2(0.0, 1.0)).x;
-        vec2 grad = vec2((r - l) / uCell.x, (u - b) / uCell.y);
-        edgeDir = vec2(-grad.y, grad.x);
-        if (length(grad) < 0.00002) edge = 0.0;
+    // A figure that is still gathering is read through a drifting turbulence:
+    // whole patches of it arrive from elsewhere and settle where they belong.
+    vec2 source = cell;
+    float shown = 1.0;
+    if (presence < 0.996) {
+      float away = 1.0 - presence;
+      vec2 q = cell * vec2(0.045, 0.08);
+      vec2 flow = vec2(cloud(q + vec2(uTime * 0.12, 3.0)), cloud(q.yx + vec2(9.0, -uTime * 0.1))) - 0.5;
+      source = floor(cell + flow * vec2(90.0, 50.0) * away * away + (hash(cell) - 0.5) * 7.0 * away);
+      float order = cloud(cell * vec2(0.07, 0.125) + 21.0) * 0.8 + hash(cell + 5.0) * 0.2;
+      shown = smoothstep(order - 0.1, order + 0.06, presence * 1.24 - 0.12);
+    }
+
+    float region[6];
+    float signal = 0.0;
+    float cover = 0.0;
+    for (int i = 0; i < 6; i++) region[i] = 0.0;
+    for (int y = 0; y < ${SUB_Y}; y++) {
+      for (int x = 0; x < ${SUB_X}; x++) {
+        vec4 s = texel(ivec2(source), x, y);
+        s.a *= shown;
+        region[(y / 2) * 2 + x / 2] += mix(ground, s.r, s.a) * 0.25;
+        signal += s.g * s.a;
+        cover += s.a;
       }
     }
+    if (cover < 0.01) return;
+    signal /= cover;
 
-    float pointsShown = points * (1.0 - 0.86 * uImageMix);
-    float level = max(pointsShown, image);
+    float up = 0.0;
+    float down = 0.0;
+    for (int i = 0; i < 6; i++) {
+      up += max(region[i] - ground, 0.0) / max(1.0 - ground, 0.02);
+      down += max(ground - region[i], 0.0) / max(ground, 0.02);
+    }
+    bool light = up >= down;
 
-    vec2 centre = (cell + 0.5) * uCell;
-    float dist = distance(centre, uPointer.xy);
-    float lens = uPointer.z * (1.0 - smoothstep(uLens * 0.72, uLens, dist));
+    float peak = 0.0;
+    float mean = 0.0;
+    float ink[6];
+    for (int i = 0; i < 6; i++) {
+      float v = light ? (region[i] - ground) / max(1.0 - ground, 0.02) : (ground - region[i]) / max(ground, 0.02);
+      ink[i] = clamp(v, 0.0, 1.0);
+      peak = max(peak, ink[i]);
+      mean += ink[i] / 6.0;
+    }
+    if (peak < 0.045) return;
 
-    if (level < 0.05) {
-      // Under the portrait the lens draws its own rim, so it reads as a lens.
-      vec2 local = (cell + 0.5 - uImageRect.xy) / uImageRect.zw;
-      bool onPortrait = uImageMix > 0.5 && local.x > 0.0 && local.y > 0.0 && local.x < 1.0 && local.y < 1.0;
-      if (onPortrait && uPointer.z > 0.5 && abs(dist - uLens) < uCell.y * 0.55) {
-        gl_FragColor = vec4(uToneLut[3] / 255.0, 0.75 * uPointer.z, 1.0, 0.0);
-      } else {
-        gl_FragColor = vec4(0.0);
+    // Differences inside the cell are exaggerated, so an edge picks a character
+    // that leans on one side instead of an even grey one.
+    vec3 a = vec3(ink[0], ink[1], ink[2]);
+    vec3 b = vec3(ink[3], ink[4], ink[5]);
+    a = pow(a / peak, vec3(1.45)) * peak;
+    b = pow(b / peak, vec3(1.45)) * peak;
+
+    int best = 0;
+    float nearest = 1e9;
+    for (int k = 0; k < ${PRINTABLE.length}; k++) {
+      vec3 da = a - texelFetch(uShapes, ivec2(k, 0), 0).xyz;
+      vec3 db = b - texelFetch(uShapes, ivec2(k, 1), 0).xyz;
+      float d = dot(da, da) + dot(db, db);
+      if (d < nearest) {
+        nearest = d;
+        best = k;
       }
-      return;
     }
-
-    float glyph;
-    float tone;
-    float reveal = 0.0;
-    bool pointLine = coherence > 0.55 && points > 0.13 && pointsShown >= image * 0.7;
-    bool imageLine = !pointLine && edge > 0.58 && image > 0.1;
-
-    if (lens > 0.5) {
-      glyph = uDigitLut[int(min(level, 0.999) * 10.0)];
-      tone = mix(0.72, 1.0, level);
-      if (image > 0.02) reveal = 1.0;
-      else signal = 1.0;
-    } else if (pointLine) {
-      float theta = atan(orient.y, orient.x) * 0.5;
-      glyph = lineGlyph(vec2(cos(theta), sin(theta)));
-      tone = clamp(0.62 + level * 0.5, 0.0, 1.0);
-    } else if (imageLine) {
-      glyph = lineGlyph(edgeDir);
-      tone = clamp(0.5 + level * 0.6, 0.0, 1.0);
-    } else {
-      glyph = uToneLut[int(min(level, 0.999) * ${LUT_SIZE}.0)];
-      tone = mix(0.62, 1.0, level);
-    }
-
-    gl_FragColor = vec4(glyph / 255.0, tone, signal, reveal);
+    gl_FragColor = vec4(float(best) / 255.0, mean, signal, light ? 1.0 : 0.5);
   }
 `;
 
 const SCREEN_FRAGMENT = /* glsl */ `
   precision highp float;
+  precision highp int;
   uniform sampler2D uCells;
   uniform sampler2D uAtlas;
-  uniform sampler2D uImage;
+  uniform sampler2D uPhoto;
   uniform vec2 uGrid;
   uniform vec2 uCell;
-  uniform float uViewportH;
-  uniform float uGlyphs;
-  uniform vec3 uInk;
-  uniform vec3 uSignal;
+  uniform vec2 uView;
+  uniform vec3 uLens;
+  uniform float uLensRadius;
   uniform float uOpacity;
-  uniform vec4 uImageRect;
+  uniform vec3 uDark[${MAX_GROUNDS}];
+  uniform vec3 uLight[${MAX_GROUNDS}];
+  uniform vec3 uMid[${MAX_GROUNDS}];
+  uniform vec3 uSignal[${MAX_GROUNDS}];
+  ${GROUND_LOOKUP}
 
   void main() {
-    vec2 p = vec2(gl_FragCoord.x, uViewportH - gl_FragCoord.y);
+    vec2 p = vec2(gl_FragCoord.x, uView.y - gl_FragCoord.y);
     vec2 cell = floor(p / uCell);
-    if (cell.x >= uGrid.x || cell.y >= uGrid.y) discard;
-
-    vec4 data = texture2D(uCells, vec2((cell.x + 0.5) / uGrid.x, 1.0 - (cell.y + 0.5) / uGrid.y));
-    if (data.g < 0.01) discard;
-
     vec2 inner = fract(p / uCell);
-    float glyph = floor(data.r * 255.0 + 0.5);
-    float mask = texture2D(uAtlas, vec2((glyph + inner.x) / uGlyphs, 1.0 - inner.y)).r;
-    if (mask < 0.01) discard;
+    int g = groundAt(cell + 0.5);
+    vec4 data = texelFetch(uCells, ivec2(int(cell.x), int(uGrid.y) - 1 - int(cell.y)), 0);
 
-    vec3 color = mix(uInk, uSignal, data.b);
-    if (data.a > 0.5) {
-      // The lens shows the photo's own colour behind the digits.
-      vec2 local = (cell + 0.5 - uImageRect.xy) / uImageRect.zw;
-      vec3 photo = texture2D(uImage, vec2(local.x, clamp(1.0 - 0.5 * local.y, 0.502, 1.0))).rgb;
-      float grey = dot(photo, vec3(0.299, 0.587, 0.114));
-      color = clamp(mix(vec3(grey), photo, 1.3), 0.0, 1.0);
+    vec3 rgb = vec3(0.0);
+    float alpha = 0.0;
+    float stamp = 0.0;
+    if (data.a > 0.2) {
+      float glyph = floor(data.r * 255.0 + 0.5);
+      stamp = texture2D(uAtlas, vec2((glyph + inner.x) / ${PRINTABLE.length}.0, 1.0 - inner.y)).r;
+      vec3 ink = data.a > 0.75 ? mix(uMid[g], uLight[g], smoothstep(0.16, 0.5, data.g)) : uDark[g];
+      ink = mix(ink, uSignal[g], smoothstep(0.25, 0.7, data.b));
+      // A thin wash of the same ink under the character gives masses weight.
+      float wash = 0.34 * pow(data.g, 1.25);
+      stamp *= 0.58 + 0.42 * min(1.0, data.g * 1.8);
+      alpha = (wash + (1.0 - wash) * stamp) * uOpacity;
+      rgb = ink;
     }
 
-    float alpha = mask * data.g * uOpacity;
-    gl_FragColor = vec4(color * alpha, alpha);
+    // The lens shows the photograph the portrait is printed from, still through
+    // the grain of its characters.
+    if (uLens.z > 0.01) {
+      vec2 centre = (cell + 0.5) * uCell;
+      float reach = uLensRadius * uLens.z;
+      float d = distance(centre, uLens.xy);
+      if (d < reach) {
+        vec4 photo = texture2D(uPhoto, gl_FragCoord.xy / uView);
+        float rim = smoothstep(reach - uCell.y * 2.4, reach - uCell.y * 1.2, d);
+        float keep = photo.a * (1.0 - rim);
+        float grain = data.a > 0.75 ? 0.84 + 0.4 * stamp : 1.0 - 0.45 * stamp;
+        rgb = mix(rgb, min(photo.rgb * grain, vec3(1.0)), keep);
+        alpha = mix(alpha, 1.0, keep);
+      }
+    }
+
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(rgb * alpha, alpha);
   }
 `;
 
-function multiply(a, b) {
-  const out = new Float32Array(9);
-  for (let row = 0; row < 3; row += 1) {
-    for (let col = 0; col < 3; col += 1) {
-      out[row * 3 + col] =
-        a[row * 3] * b[col] + a[row * 3 + 1] * b[3 + col] + a[row * 3 + 2] * b[6 + col];
-    }
-  }
-  return out;
-}
+const lerp = (a, b, t) => a + (b - a) * t;
 
-const rotateX = (angle) => {
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  return [1, 0, 0, 0, c, -s, 0, s, c];
-};
-const rotateY = (angle) => {
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  return [c, 0, s, 0, 1, 0, -s, 0, c];
-};
-const rotateZ = (angle) => {
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  return [c, -s, 0, s, c, 0, 0, 0, 1];
-};
-const SWAP = [0, 1, 0, -1, 0, 0, 0, 0, 1];
-const IDENTITY = [1, 0, 0, 0, 1, 0, 0, 0, 1];
-
-function cellTarget(cols, rows, type) {
-  return new WebGLRenderTarget(cols, rows, {
-    minFilter: NearestFilter,
-    magFilter: NearestFilter,
-    format: RGBAFormat,
-    type,
-    depthBuffer: false,
-    stencilBuffer: false,
-    generateMipmaps: false,
-  });
-}
-
-export function createAsciiEngine({
-  canvas,
-  forms,
-  count,
-  fontFamily,
-  image = null,
-  reducedMotion = false,
-  onFrame,
-}) {
+export function createAsciiEngine({ canvas, figures, fontFamily, reducedMotion = false, onFrame, onResize }) {
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
@@ -302,77 +251,41 @@ export function createAsciiEngine({
     powerPreference: 'high-performance',
   });
   renderer.setClearColor(0x000000, 0);
+  renderer.autoClear = false;
 
-  // Half-float cells keep every point's share of ink exact; 8-bit cells clip,
-  // so there each point lays down less and the gain makes up for it.
-  const floatCells =
-    renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
-  const inkScale = floatCells ? 1 : 0.42;
+  const quadCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quadGeometry = new PlaneGeometry(2, 2);
+  const fullScreen = (material) => {
+    const mesh = new Mesh(quadGeometry, material);
+    mesh.frustumCulled = false;
+    const scene = new Scene();
+    scene.add(mesh);
+    return scene;
+  };
+  const vectors = () => Array.from({ length: MAX_GROUNDS }, () => new Vector3());
 
-  // --- Points pass ---------------------------------------------------------
-  const positions = new Float32Array(count * 3);
-  const weights = new Float32Array(count);
-  const signals = new Float32Array(count);
-  const dirs = new Float32Array(count * 2);
-  const geometry = new BufferGeometry();
-  const positionAttribute = new BufferAttribute(positions, 3).setUsage(DynamicDrawUsage);
-  const weightAttribute = new BufferAttribute(weights, 1).setUsage(DynamicDrawUsage);
-  const signalAttribute = new BufferAttribute(signals, 1).setUsage(DynamicDrawUsage);
-  const dirAttribute = new BufferAttribute(dirs, 2).setUsage(DynamicDrawUsage);
-  geometry.setAttribute('position', positionAttribute);
-  geometry.setAttribute('aWeight', weightAttribute);
-  geometry.setAttribute('aSignal', signalAttribute);
-  geometry.setAttribute('aDir', dirAttribute);
-
-  const pointsMaterial = new ShaderMaterial({
-    uniforms: { uAlpha: { value: POINT_ALPHA * inkScale } },
-    vertexShader: POINTS_VERTEX,
-    fragmentShader: POINTS_FRAGMENT,
-    transparent: true,
+  const veilMaterial = new ShaderMaterial({
+    uniforms: { uPresence: { value: 0 } },
+    vertexShader: QUAD_VERTEX,
+    fragmentShader: VEIL_FRAGMENT,
     depthTest: false,
     depthWrite: false,
-    blending: CustomBlending,
-    blendEquation: AddEquation,
-    blendSrc: OneFactor,
-    blendDst: OneFactor,
-    blendSrcAlpha: OneFactor,
-    blendDstAlpha: OneFactor,
+    blending: NoBlending,
   });
 
-  const points = new Points(geometry, pointsMaterial);
-  points.frustumCulled = false;
-  const pointsScene = new Scene();
-  pointsScene.add(points);
-  const pointsCamera = new OrthographicCamera(0, 1, 0, -1, -10, 10);
-  const quadCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const groundUniforms = {
+    uGrounds: { value: 0 },
+    uGroundRect: { value: Array.from({ length: MAX_GROUNDS }, () => new Vector4()) },
+  };
 
-  // --- Portrait ------------------------------------------------------------
-  let imageTexture = null;
-  if (image) {
-    imageTexture = new Texture(image);
-    imageTexture.minFilter = LinearFilter;
-    imageTexture.magFilter = LinearFilter;
-    imageTexture.generateMipmaps = false;
-    imageTexture.needsUpdate = true;
-  }
-  const imageForm = imageTexture ? forms.findIndex((form) => form.image) : -1;
-
-  // --- Cell pass -----------------------------------------------------------
   const cellsMaterial = new ShaderMaterial({
     uniforms: {
+      ...groundUniforms,
       uScene: { value: null },
-      uImage: { value: imageTexture },
+      uShapes: { value: null },
       uGrid: { value: new Vector2(1, 1) },
-      uCell: { value: new Vector2(9, 16) },
-      uGain: { value: 1.25 },
-      uImageRect: { value: new Vector4(0, 0, 1, 1) },
-      uImageMix: { value: 0 },
-      uImageDark: { value: 0 },
-      uPointer: { value: new Vector3(-9999, -9999, 0) },
-      uLens: { value: 120 },
-      uToneLut: { value: new Array(LUT_SIZE).fill(1) },
-      uDigitLut: { value: Array.from({ length: 10 }, (_, index) => DIGIT_BASE + index) },
-      uLineBase: { value: LINE_BASE },
+      uTime: { value: 0 },
+      uGroundTone: { value: new Array(MAX_GROUNDS).fill(0.5) },
     },
     vertexShader: QUAD_VERTEX,
     fragmentShader: CELLS_FRAGMENT,
@@ -380,25 +293,23 @@ export function createAsciiEngine({
     depthWrite: false,
     blending: NoBlending,
   });
-  const cellsQuad = new Mesh(new PlaneGeometry(2, 2), cellsMaterial);
-  cellsQuad.frustumCulled = false;
-  const cellsScene = new Scene();
-  cellsScene.add(cellsQuad);
 
-  // --- Screen pass ---------------------------------------------------------
   const screenMaterial = new ShaderMaterial({
     uniforms: {
+      ...groundUniforms,
       uCells: { value: null },
       uAtlas: { value: null },
-      uImage: { value: imageTexture },
+      uPhoto: { value: null },
       uGrid: { value: new Vector2(1, 1) },
       uCell: { value: new Vector2(9, 16) },
-      uViewportH: { value: 1 },
-      uGlyphs: { value: GLYPHS.length },
-      uInk: { value: new Vector3(0.07, 0.07, 0.07) },
-      uSignal: { value: new Vector3(0.85, 0.27, 0.1) },
-      uOpacity: { value: 0 },
-      uImageRect: { value: cellsMaterial.uniforms.uImageRect.value },
+      uView: { value: new Vector2(1, 1) },
+      uLens: { value: new Vector3(-9999, -9999, 0) },
+      uLensRadius: { value: 120 },
+      uOpacity: { value: 1 },
+      uDark: { value: vectors() },
+      uLight: { value: vectors() },
+      uMid: { value: vectors() },
+      uSignal: { value: vectors() },
     },
     vertexShader: QUAD_VERTEX,
     fragmentShader: SCREEN_FRAGMENT,
@@ -409,466 +320,303 @@ export function createAsciiEngine({
     blendEquation: AddEquation,
     blendSrc: OneFactor,
     blendDst: OneMinusSrcAlphaFactor,
-    blendSrcAlpha: OneFactor,
-    blendDstAlpha: OneMinusSrcAlphaFactor,
   });
-  const screenQuad = new Mesh(new PlaneGeometry(2, 2), screenMaterial);
-  screenQuad.frustumCulled = false;
-  const screenScene = new Scene();
-  screenScene.add(screenQuad);
+
+  const veilScene = fullScreen(veilMaterial);
+  const cellsScene = fullScreen(cellsMaterial);
+  const screenScene = fullScreen(screenMaterial);
 
   let sceneTarget = null;
   let cellsTarget = null;
+  let photoTarget = null;
   let atlas = null;
-  const layout = { width: 1, height: 1, dpr: 1, cellW: 0, cellH: 0, cssCellW: 9, cssCellH: 16, cols: 1, rows: 1 };
+  let shapes = null;
+  const layout = { width: 1, height: 1, dpr: 1, cellW: 0, cellH: 0, cssW: 6, cssH: 11, cols: 1, rows: 1 };
 
-  // Draws every glyph once, measures how much ink each really lays down and
-  // builds the lookup tables that turn a density into the glyph closest to it.
+  // Draws every character once and measures how much ink it lays in each of the
+  // six regions of its cell. Each region is scaled by the fullest character
+  // there, so a solid cell finds a solid character.
   function buildAtlas() {
     const { cellW, cellH } = layout;
+    const glyphs = Array.from(PRINTABLE);
     const surface = document.createElement('canvas');
-    surface.width = GLYPHS.length * cellW;
+    surface.width = glyphs.length * cellW;
     surface.height = cellH;
     const context = surface.getContext('2d', { willReadFrequently: true });
     context.fillStyle = '#000';
     context.fillRect(0, 0, surface.width, surface.height);
     context.fillStyle = '#fff';
-    const fontSize = cellW / 0.6;
-    context.font = `500 ${fontSize}px ${fontFamily}`;
+    const size = cellW / 0.6;
+    context.font = `600 ${size}px ${fontFamily}`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    Array.from(GLYPHS).forEach((glyph, index) => {
-      context.fillText(glyph, index * cellW + cellW / 2, cellH / 2 + fontSize * 0.03);
+    glyphs.forEach((glyph, index) => {
+      context.save();
+      context.beginPath();
+      context.rect(index * cellW, 0, cellW, cellH);
+      context.clip();
+      context.fillText(glyph, index * cellW + cellW / 2, cellH / 2 + size * 0.03);
+      context.restore();
     });
 
-    const pixels = context.getImageData(0, 0, surface.width, surface.height).data;
-    const coverage = Array.from(GLYPHS).map((_, index) => {
-      let sum = 0;
+    const pixels = context.getImageData(0, 0, surface.width, cellH).data;
+    const measured = glyphs.map((_, index) => {
+      const sums = new Array(6).fill(0);
+      const areas = new Array(6).fill(0);
       for (let y = 0; y < cellH; y += 1) {
-        for (let x = 0; x < cellW; x += 1) sum += pixels[(y * surface.width + index * cellW + x) * 4];
+        for (let x = 0; x < cellW; x += 1) {
+          const region = Math.min(2, Math.floor((y * 3) / cellH)) * 2 + Math.min(1, Math.floor((x * 2) / cellW));
+          sums[region] += pixels[(y * surface.width + index * cellW + x) * 4] / 255;
+          areas[region] += 1;
+        }
       }
-      return sum / (255 * cellW * cellH);
+      return sums.map((sum, region) => sum / areas[region]);
+    });
+    const fullest = [0, 1, 2, 3, 4, 5].map((region) => Math.max(...measured.map((shape) => shape[region]), 0.01));
+    const table = new Float32Array(glyphs.length * 2 * 4);
+    measured.forEach((shape, index) => {
+      shape.forEach((value, region) => {
+        const row = region < 3 ? 0 : 1;
+        table[(row * glyphs.length + index) * 4 + (region % 3)] = value / fullest[region];
+      });
     });
 
-    // The ramp keeps its order; its measured densities only decide where each
-    // glyph starts (forced to rise, in case a face draws two of them alike).
-    const tones = Array.from(TONES, (_, index) => index).filter((index) => TONES[index] !== ' ');
-    let rising = 0;
-    const density = tones.map((index) => (rising = Math.max(rising, coverage[index])));
-    const least = density[0];
-    const most = density[density.length - 1] || 1;
-    const lut = Array.from({ length: LUT_SIZE }, (_, slot) => {
-      const wanted = least + ((slot + 0.5) / LUT_SIZE) * (most - least);
-      let best = 0;
-      density.forEach((value, position) => {
-        if (Math.abs(value - wanted) < Math.abs(density[best] - wanted)) best = position;
-      });
-      return tones[best];
-    });
-    const digits = Array.from(DIGITS, (_, index) => DIGIT_BASE + index).sort(
-      (a, b) => coverage[a] - coverage[b]
-    );
-    cellsMaterial.uniforms.uToneLut.value = lut;
-    cellsMaterial.uniforms.uDigitLut.value = digits;
+    shapes?.dispose();
+    shapes = new DataTexture(table, glyphs.length, 2, RGBAFormat, FloatType);
+    shapes.minFilter = NearestFilter;
+    shapes.magFilter = NearestFilter;
+    shapes.needsUpdate = true;
+    cellsMaterial.uniforms.uShapes.value = shapes;
 
     atlas?.dispose();
     atlas = new CanvasTexture(surface);
     atlas.minFilter = NearestFilter;
     atlas.magFilter = NearestFilter;
     atlas.generateMipmaps = false;
-    atlas.needsUpdate = true;
     screenMaterial.uniforms.uAtlas.value = atlas;
   }
+
+  const target = (width, height, filter, depthBuffer) =>
+    new WebGLRenderTarget(width, height, {
+      minFilter: filter,
+      magFilter: filter,
+      format: RGBAFormat,
+      type: UnsignedByteType,
+      depthBuffer,
+      stencilBuffer: false,
+      generateMipmaps: false,
+    });
 
   function resize() {
     const width = window.innerWidth;
     const height = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, true);
+    renderer.setSize(width, height, false);
     const buffer = renderer.getDrawingBufferSize(new Vector2());
 
-    const cssCell = width < 700 ? 6 : width < 1200 ? 6.4 : 6.6;
-    const cellW = Math.max(5, Math.round(cssCell * dpr));
+    const css = width < 700 ? 4 : width < 1200 ? 5.4 : width < 1900 ? 6 : 7;
+    const cellW = Math.max(5, Math.round(css * dpr));
     const cellH = Math.round((cellW * 16) / 9);
     const cols = Math.ceil(buffer.x / cellW);
     const rows = Math.ceil(buffer.y / cellH);
-    const cellChanged = cellW !== layout.cellW || cellH !== layout.cellH;
-
-    Object.assign(layout, {
-      width,
-      height,
-      dpr,
-      cellW,
-      cellH,
-      cssCellW: cellW / dpr,
-      cssCellH: cellH / dpr,
-      cols,
-      rows,
-    });
-
-    pointsCamera.left = 0;
-    pointsCamera.right = (cols * cellW) / dpr;
-    pointsCamera.top = 0;
-    pointsCamera.bottom = -(rows * cellH) / dpr;
-    pointsCamera.updateProjectionMatrix();
+    const changed = cellW !== layout.cellW;
+    Object.assign(layout, { width, height, dpr, cellW, cellH, cssW: cellW / dpr, cssH: cellH / dpr, cols, rows });
 
     sceneTarget?.dispose();
     cellsTarget?.dispose();
-    sceneTarget = cellTarget(cols, rows, floatCells ? HalfFloatType : UnsignedByteType);
-    cellsTarget = cellTarget(cols, rows, UnsignedByteType);
+    photoTarget?.dispose();
+    sceneTarget = target(cols * SUB_X, rows * SUB_Y, NearestFilter, true);
+    cellsTarget = target(cols, rows, NearestFilter, false);
+    photoTarget = target(buffer.x, buffer.y, LinearFilter, true);
 
-    const cells = cellsMaterial.uniforms;
-    cells.uScene.value = sceneTarget.texture;
-    cells.uGrid.value.set(cols, rows);
-    cells.uCell.value.set(cellW, cellH);
-    cells.uLens.value = (width < 700 ? 84 : 118) * dpr;
-
+    cellsMaterial.uniforms.uScene.value = sceneTarget.texture;
+    cellsMaterial.uniforms.uGrid.value.set(cols, rows);
     const screen = screenMaterial.uniforms;
     screen.uCells.value = cellsTarget.texture;
+    screen.uPhoto.value = photoTarget.texture;
     screen.uGrid.value.set(cols, rows);
     screen.uCell.value.set(cellW, cellH);
-    screen.uViewportH.value = buffer.y;
-
-    if (cellChanged) buildAtlas();
+    screen.uView.value.set(buffer.x, buffer.y);
+    screen.uLensRadius.value = (width < 700 ? 74 : 124) * dpr;
+    if (changed) buildAtlas();
+    onResize?.({ cells: cols * rows });
   }
 
-  // --- Simulation state ----------------------------------------------------
-  // Every point lives in the local space of the form it belongs to: an offset
-  // in CSS pixels from that form's stage centre. Scrolling moves the stage, so
-  // a form travels with its section rigidly; the springs only ever work on the
-  // shape itself. When a point changes form its offset is re-based on the new
-  // stage, so it flies across the screen from wherever it was.
-  const lx = new Float32Array(count);
-  const ly = new Float32Array(count);
-  const vx = new Float32Array(count);
-  const vy = new Float32Array(count);
-  const spring = new Float32Array(count);
-  const phase = new Float32Array(count);
-  const currentForm = new Uint8Array(count);
-  const switchAt = new Float64Array(count);
-  const delay = new Float32Array(count);
-
-  resize();
-
-  for (let index = 0; index < count; index += 1) {
-    // The opening storm: points start scattered over the whole screen and
-    // converge on the first form.
-    lx[index] = (Math.random() - 0.5) * layout.width * 1.5;
-    ly[index] = (Math.random() - 0.5) * layout.height * 1.5;
-    spring[index] = 0.03 + Math.random() * 0.05;
-    phase[index] = Math.random() * Math.PI * 2;
-    delay[index] = (index / count) * 420 + Math.random() * 160;
-  }
-
-  const stages = forms.map(() => null);
-  const transforms = forms.map(() => ({ ready: false, cx: 0, cy: 0, scale: 1, perspective: 0.35, m: IDENTITY }));
-  const pointer = { x: -9999, y: -9999, strength: 0, target: 0 };
-
-  let requestedForm = 0;
-  let activeForm = 0;
-  let formSince = 0;
+  // --- State ---------------------------------------------------------------
+  const presence = new Map();
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const lens = { x: -9999, y: -9999, strength: 0, target: 0 };
+  let stages = [];
   let time = 0;
   let lastNow = 0;
   let paused = false;
   let reduced = reducedMotion;
-  let opacity = reduced ? 1 : 0;
-  let gain = forms[0]?.gain ?? 1.25;
-  let imageMix = 0;
-  let imageTarget = 0;
-  let energy = 1;
-  let settleUntil = 0;
+  let busyUntil = 0;
   let raf = 0;
   let disposed = false;
-  let seeded = false;
 
-  function updateTransform(index) {
-    const form = forms[index];
-    const stage = stages[index];
-    const transform = transforms[index];
-    if (!stage || stage.w < 2 || stage.h < 2) {
-      // Keep the last centre so stranded points stay where they were.
-      transform.ready = false;
-      return;
-    }
+  function setViewport(renderTarget, stage, unitX, unitY, height) {
+    const x = Math.round(stage.x * unitX);
+    const w = Math.max(1, Math.round(stage.w * unitX));
+    const h = Math.max(1, Math.round(stage.h * unitY));
+    const y = Math.round(height - (stage.y + stage.h) * unitY);
+    renderTarget.viewport.set(x, y, w, h);
+    const left = Math.max(0, x);
+    const bottom = Math.max(0, y);
+    const right = Math.min(renderTarget.width, x + w);
+    const top = Math.min(renderTarget.height, y + h);
+    renderTarget.scissor.set(left, bottom, Math.max(0, right - left), Math.max(0, top - bottom));
+    renderTarget.scissorTest = true;
+  }
 
-    const rotation = form.rotation || {};
-    let [extentX, extentY] = form.extent;
-    // A figure that turns about y brings one side nearer and, in perspective,
-    // wider: leave it that much room, so a narrow stage never crops it.
-    const turn = Math.min(Math.abs(rotation.y || 0) + (rotation.swingY || 0), Math.PI / 2);
-    if (turn && !rotation.spinY) extentX *= 1 + (form.perspective ?? 0.35) * Math.sin(turn) * extentX;
-    const swap = form.orient === 'long' && stage.w > stage.h * 1.25;
-    if (swap) [extentX, extentY] = [extentY, extentX];
-
-    const angleY =
-      (rotation.y || 0) +
-      (rotation.spinY || 0) * time +
-      (rotation.swingY ? Math.sin(time * (rotation.swingSpeed || 0.4)) * rotation.swingY : 0);
-    const angleZ = rotation.wobbleZ ? Math.sin(time * (rotation.wobbleSpeed || 0.3)) * rotation.wobbleZ : 0;
-
-    let matrix = multiply(rotateY(angleY), rotateZ(angleZ));
-    if (swap) matrix = multiply(SWAP, matrix);
-    matrix = multiply(rotateX(rotation.x || 0), matrix);
-
-    transform.m = matrix;
-    const fitX = stage.w / (2 * extentX);
-    const fitY = stage.h / (2 * extentY);
-    const fit = stage.fit === 'cover' ? Math.max(fitX, fitY) : Math.min(fitX, fitY);
-    transform.scale = fit * (form.fill ?? 0.94);
-    transform.cx = stage.x + stage.w / 2;
-    transform.cy = stage.y + stage.h / 2;
-    transform.perspective = form.perspective ?? 0.35;
-    transform.ready = true;
+  function resetViewport(renderTarget) {
+    renderTarget.viewport.set(0, 0, renderTarget.width, renderTarget.height);
+    renderTarget.scissor.set(0, 0, renderTarget.width, renderTarget.height);
+    renderTarget.scissorTest = false;
   }
 
   function step(now) {
-    const dt = lastNow ? Math.min(Math.max((now - lastNow) / 16.667, 0.25), 3) : 1;
+    const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 0.016;
     lastNow = now;
-    const animated = !paused && !reduced;
-    if (animated) time += dt / 60;
-
+    const moving = !paused && !reduced;
+    if (moving) time += dt;
     onFrame?.(now, time);
 
-    if (requestedForm !== activeForm) {
-      activeForm = requestedForm;
-      formSince = now;
-      for (let index = 0; index < count; index += 1) {
-        switchAt[index] = reduced ? 0 : now + delay[index];
+    const ease = 1 - Math.exp(-dt * 5);
+    pointer.x = lerp(pointer.x, pointer.tx, ease);
+    pointer.y = lerp(pointer.y, pointer.ty, ease);
+    lens.strength = reduced ? lens.target : lerp(lens.strength, lens.target, 1 - Math.exp(-dt * 9));
+
+    let gathering = false;
+    stages.forEach((stage) => {
+      const wanted = stage.seen ? 1 : 0;
+      let value = presence.get(stage.id) ?? 0;
+      if (reduced) value = 1;
+      else if (value !== wanted) {
+        // Gathering takes its time; leaving is quicker.
+        value = wanted ? Math.min(1, value + dt / 1.5) : Math.max(0, value - dt / 0.6);
+        gathering = true;
       }
-      settleUntil = now + 900;
-    }
-
-    for (let index = 0; index < forms.length; index += 1) updateTransform(index);
-
-    // The storm starts around the first form the page actually shows.
-    if (!seeded && transforms[activeForm].ready) {
-      seeded = true;
-      formSince = now;
-      currentForm.fill(activeForm);
-    }
-
-    const instant = reduced;
-    const damping = Math.pow(DAMPING, dt);
-    const blend = instant ? 1 : Math.min(1, 0.1 * dt);
-    pointer.strength += (pointer.target - pointer.strength) * Math.min(1, 0.18 * dt);
-    let maxVelocity = 0;
-
-    for (let index = 0; index < count; index += 1) {
-      if (seeded && currentForm[index] !== activeForm && now >= switchAt[index]) {
-        const from = transforms[currentForm[index]];
-        const to = transforms[activeForm];
-        lx[index] += from.cx - to.cx;
-        ly[index] += from.cy - to.cy;
-        currentForm[index] = activeForm;
-        if (!instant) {
-          vx[index] += (Math.random() - 0.5) * 9;
-          vy[index] += (Math.random() - 0.5) * 9;
-        }
-      }
-
-      const formIndex = currentForm[index];
-      const form = forms[formIndex];
-      const transform = transforms[formIndex];
-      const offset = index * 3;
-      const dirOffset = index * 2;
-
-      if (transform.ready && seeded) {
-        let fx = form.position[offset];
-        let fy = form.position[offset + 1];
-        let fz = form.position[offset + 2];
-
-        const wander = form.wander[index];
-        if (wander && animated) {
-          const p = phase[index];
-          fx += Math.sin(time * 0.7 + p) * wander;
-          fy += Math.cos(time * 0.55 + p * 1.7) * wander;
-          fz += Math.sin(time * 0.45 + p * 2.3) * wander;
-        }
-
-        const m = transform.m;
-        const x = m[0] * fx + m[1] * fy + m[2] * fz;
-        const y = m[3] * fx + m[4] * fy + m[5] * fz;
-        const z = m[6] * fx + m[7] * fy + m[8] * fz;
-        const k = 1 / Math.max(0.4, 1 - z * transform.perspective);
-        const tx = x * transform.scale * k;
-        const ty = -y * transform.scale * k;
-
-        if (instant) {
-          lx[index] = tx;
-          ly[index] = ty;
-          vx[index] = 0;
-          vy[index] = 0;
-        } else {
-          const pull = spring[index] * dt;
-          vx[index] = (vx[index] + (tx - lx[index]) * pull) * damping;
-          vy[index] = (vy[index] + (ty - ly[index]) * pull) * damping;
-          lx[index] += vx[index] * dt;
-          ly[index] += vy[index] * dt;
-          const speed = Math.abs(vx[index]) + Math.abs(vy[index]);
-          if (speed > maxVelocity) maxVelocity = speed;
-        }
-
-        // Which way this point runs on screen, as a doubled angle weighted by
-        // how much of its direction survives the projection.
-        let dirX = 0;
-        let dirY = 0;
-        const t0 = form.tangent[offset];
-        const t1 = form.tangent[offset + 1];
-        const t2 = form.tangent[offset + 2];
-        if (t0 !== 0 || t1 !== 0 || t2 !== 0) {
-          const u = m[0] * t0 + m[1] * t1 + m[2] * t2;
-          const v = m[3] * t0 + m[4] * t1 + m[5] * t2;
-          const length2 = u * u + v * v;
-          if (length2 > 1e-5) {
-            const length = Math.sqrt(length2);
-            dirX = (u * u - v * v) / length;
-            dirY = (2 * u * v) / length;
-          }
-        }
-
-        // Ink and accent for this point in this form.
-        let weight = form.weight[index] * (0.72 + 0.28 * Math.max(-1, Math.min(1, z)));
-        let signal = form.signal[index];
-        const arc = form.arc[index];
-
-        if (arc >= 0) {
-          if (form.mode === 'pulse') {
-            const speed = form.pulseSpeed || 0.2;
-            const width = form.pulseWidth || 0.08;
-            const head = arc - time * speed;
-            const behind = speed >= 0 ? 1 - (head - Math.floor(head)) : head - Math.floor(head);
-            const trail = Math.exp(-behind / width);
-            signal = Math.max(signal, trail);
-            weight *= 1 + trail * 0.7;
-          } else if (form.mode === 'scan') {
-            const scanline = 0.5 + 0.5 * Math.sin(time * 0.9);
-            const distance = arc - scanline;
-            const band = Math.exp(-(distance * distance) / 0.0024);
-            signal = Math.max(signal, band);
-            weight *= 1 + band * 0.6;
-          } else if (form.mode === 'sparkle') {
-            signal = 0.55 + 0.45 * Math.sin(time * 2.4 + phase[index] * 3);
-            weight = Math.max(weight, 0.9);
-          } else if (form.mode === 'blink') {
-            signal = Math.sin(time * 3 + arc * 17) > 0.15 ? 1 : 0.2;
-          }
-        }
-
-        weights[index] += (weight - weights[index]) * blend;
-        signals[index] += (signal - signals[index]) * blend;
-        dirs[dirOffset] += (dirX - dirs[dirOffset]) * blend;
-        dirs[dirOffset + 1] += (dirY - dirs[dirOffset + 1]) * blend;
-      } else {
-        weights[index] += (0 - weights[index]) * blend;
-      }
-
-      positions[offset] = transform.cx + lx[index];
-      positions[offset + 1] = -(transform.cy + ly[index]);
-      positions[offset + 2] = 0;
-    }
-
-    energy = maxVelocity;
-    opacity = instant ? 1 : opacity + (1 - opacity) * Math.min(1, 0.035 * dt);
-
-    const wantedGain = (forms[activeForm]?.gain ?? 1.25) / inkScale;
-    gain = instant ? wantedGain : gain + (wantedGain - gain) * Math.min(1, 0.06 * dt);
-
-    // The photo fades in under the points once they have gathered into the
-    // portrait, and leaves at once when the page moves on.
-    const portrait = imageForm >= 0 ? transforms[imageForm] : null;
-    imageTarget =
-      portrait?.ready && activeForm === imageForm && (instant || now - formSince > 1100) ? 1 : 0;
-    imageMix = instant
-      ? imageTarget
-      : imageMix + (imageTarget - imageMix) * Math.min(1, (imageTarget ? 0.028 : 0.14) * dt);
-
-    positionAttribute.needsUpdate = true;
-    weightAttribute.needsUpdate = true;
-    signalAttribute.needsUpdate = true;
-    dirAttribute.needsUpdate = true;
-
-    const cells = cellsMaterial.uniforms;
-    cells.uGain.value = gain;
-    cells.uImageMix.value = imageMix;
-    cells.uPointer.value.set(pointer.x * layout.dpr, pointer.y * layout.dpr, pointer.strength);
-    if (portrait) {
-      const [extentX, extentY] = forms[imageForm].extent;
-      const halfW = extentX * portrait.scale * layout.dpr;
-      const halfH = extentY * portrait.scale * layout.dpr;
-      cells.uImageRect.value.set(
-        (portrait.cx * layout.dpr - halfW) / layout.cellW,
-        (portrait.cy * layout.dpr - halfH) / layout.cellH,
-        Math.max((2 * halfW) / layout.cellW, 1),
-        Math.max((2 * halfH) / layout.cellH, 1)
-      );
-    }
-    screenMaterial.uniforms.uOpacity.value = opacity * colors.opacity;
+      presence.set(stage.id, value);
+    });
+    return gathering || Math.abs(lens.strength - lens.target) > 0.01;
   }
 
   function render() {
+    // The target keeps the last stage's scissor, so it is reset before binding:
+    // the clear has to reach all of it.
+    resetViewport(sceneTarget);
     renderer.setRenderTarget(sceneTarget);
     renderer.clear();
-    renderer.render(pointsScene, pointsCamera);
+
+    const unitX = SUB_X / layout.cssW;
+    const unitY = SUB_Y / layout.cssH;
+    let photographed = false;
+    stages.forEach((stage) => {
+      const value = presence.get(stage.id) ?? 0;
+      const figure = figures.get(stage.figure);
+      if (!figure || value <= 0) return;
+      const eased = value * value * (3 - 2 * value);
+
+      figure.update({
+        time,
+        width: stage.w,
+        height: stage.h,
+        ground: stage.tone,
+        pointerX: reduced ? 0 : pointer.x,
+        pointerY: reduced ? 0 : pointer.y,
+        presence: eased,
+      });
+      setViewport(sceneTarget, stage, unitX, unitY, sceneTarget.height);
+      renderer.setRenderTarget(sceneTarget);
+      veilMaterial.uniforms.uPresence.value = eased;
+      renderer.render(veilScene, quadCamera);
+      renderer.render(figure.scene, figure.camera);
+
+      if (figure.photo && lens.strength > 0.01 && !photographed) {
+        photographed = true;
+        resetViewport(photoTarget);
+        renderer.setRenderTarget(photoTarget);
+        renderer.clear();
+        setViewport(photoTarget, stage, layout.dpr, layout.dpr, photoTarget.height);
+        renderer.setRenderTarget(photoTarget);
+        figure.photo(true);
+        renderer.render(figure.scene, figure.camera);
+        figure.photo(false);
+      }
+    });
+
     renderer.setRenderTarget(cellsTarget);
-    renderer.clear();
+    cellsMaterial.uniforms.uTime.value = time;
     renderer.render(cellsScene, quadCamera);
+
     renderer.setRenderTarget(null);
     renderer.clear();
+    screenMaterial.uniforms.uLens.value.set(
+      lens.x * layout.dpr,
+      lens.y * layout.dpr,
+      photographed ? lens.strength : 0
+    );
     renderer.render(screenScene, quadCamera);
-  }
-
-  function keepRunning(now) {
-    if (!paused && !reduced) return true;
-    return energy > 0.04 || now < settleUntil || opacity < 0.99 || Math.abs(imageMix - imageTarget) > 0.005;
   }
 
   function loop(now) {
     raf = 0;
     if (disposed) return;
-    step(now);
+    const busy = step(now);
     render();
-    if (keepRunning(now)) schedule();
+    const visible = stages.length > 0;
+    if (busy || now < busyUntil || (visible && !paused && !reduced)) schedule();
+    else lastNow = 0;
   }
 
   function schedule() {
     if (!raf && !disposed) raf = requestAnimationFrame(loop);
   }
 
-  const colors = { opacity: 1 };
-
-  function setColors({ ink, signal, opacity: fieldOpacity = 1, dark = false }) {
-    screenMaterial.uniforms.uInk.value.set(...ink);
-    screenMaterial.uniforms.uSignal.value.set(...signal);
-    cellsMaterial.uniforms.uImageDark.value = dark ? 1 : 0;
-    colors.opacity = fieldOpacity;
-    schedule();
-  }
-
+  resize();
   schedule();
 
   return {
-    count,
-    setForm(index) {
-      if (index !== requestedForm) {
-        requestedForm = index;
-        schedule();
-      }
+    // Stages on screen this frame: { id, figure, seen, tone, x, y, w, h }.
+    setStages(next) {
+      stages = next;
     },
-    setStage(index, rect) {
-      stages[index] = rect;
+    // The coloured grounds on screen, in CSS pixels, back to front.
+    setGrounds(next) {
+      const { uGroundRect, uGrounds } = groundUniforms;
+      const screen = screenMaterial.uniforms;
+      uGrounds.value = Math.min(next.length, MAX_GROUNDS);
+      next.slice(0, MAX_GROUNDS).forEach((ground, index) => {
+        uGroundRect.value[index].set(
+          ground.x / layout.cssW,
+          ground.y / layout.cssH,
+          (ground.x + ground.w) / layout.cssW,
+          (ground.y + ground.h) / layout.cssH
+        );
+        cellsMaterial.uniforms.uGroundTone.value[index] = ground.tone;
+        screen.uDark.value[index].set(...ground.dark);
+        screen.uLight.value[index].set(...ground.light);
+        screen.uMid.value[index].set(...ground.mid);
+        screen.uSignal.value[index].set(...ground.signal);
+      });
     },
-    setPointer(x, y, active) {
-      pointer.x = x;
-      pointer.y = y;
-      pointer.target = active ? 1 : 0;
-      settleUntil = Math.max(settleUntil, performance.now() + 400);
+    setPointer(x, y) {
+      pointer.tx = x;
+      pointer.ty = y;
       schedule();
     },
-    setColors,
+    setLens(x, y, active) {
+      if (active) {
+        lens.x = x;
+        lens.y = y;
+      }
+      lens.target = active ? 1 : 0;
+      schedule();
+    },
     setPaused(value) {
       paused = value;
-      lastNow = 0;
       schedule();
     },
     setReduced(value) {
@@ -880,22 +628,15 @@ export function createAsciiEngine({
       schedule();
     },
     wake() {
-      settleUntil = Math.max(settleUntil, performance.now() + 120);
+      busyUntil = performance.now() + 160;
       schedule();
     },
     dispose() {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
-      geometry.dispose();
-      pointsMaterial.dispose();
-      cellsMaterial.dispose();
-      screenMaterial.dispose();
-      cellsQuad.geometry.dispose();
-      screenQuad.geometry.dispose();
-      sceneTarget?.dispose();
-      cellsTarget?.dispose();
-      atlas?.dispose();
-      imageTexture?.dispose();
+      figures.dispose();
+      [veilMaterial, cellsMaterial, screenMaterial, quadGeometry].forEach((item) => item.dispose());
+      [sceneTarget, cellsTarget, photoTarget, atlas, shapes].forEach((item) => item?.dispose());
       renderer.dispose();
     },
   };

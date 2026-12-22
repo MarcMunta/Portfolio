@@ -1,35 +1,17 @@
 import { useSyncExternalStore } from 'react';
 
-// The figures the field can take, in page order. A section asks for one with
-// `data-form={FORM.rutia}`; its caption reads `fig. {FORM.rutia}`.
-export const FORM_KEYS = [
-  'portrait',
-  'rutia',
-  'cpd',
-  'klime',
-  'product',
-  'data',
-  'systems',
-  'trajectory',
-  'record',
-  'signature',
-];
+// The figures the field can print, in page order. A stage asks for one with
+// `data-figure="rutia"`; its caption reads `fig. {FIGURE.rutia}`.
+export const FIGURE_KEYS = ['portrait', 'rutia', 'cpd', 'klime', 'product', 'data', 'systems', 'signature'];
+export const FIGURE = Object.fromEntries(FIGURE_KEYS.map((key, index) => [key, index]));
 
-export const FORM = Object.fromEntries(FORM_KEYS.map((key, index) => [key, index]));
+// Characters on screen before the field has measured the window.
+export const DEFAULT_CELLS = 17000;
 
-// A stage that is the whole screen, below the header. Phones list it last in a
-// section's `data-stage`, after the section's own frame, which CSS hides there.
-export const SCREEN_STAGE = 'stage-screen';
-
-// Points drawn on wide screens; small screens get fewer (see AsciiField).
-export const DEFAULT_POINTS = 14000;
-
-// A tiny shared store between the WebGL field and the React sections: which
-// form is on screen (captions follow it), how many points draw it, whether the
-// visitor paused the animation, and whether the field could start at all.
-// `stage` is 'screen' while a phone draws the form across the whole screen,
-// as a backdrop, instead of inside the section's own frame.
-const state = { activeForm: 0, stage: 'inline', paused: false, status: 'idle', points: DEFAULT_POINTS };
+// A tiny shared store between the WebGL field and React: how many characters
+// cover the window (captions quote it), whether the visitor paused the
+// animation, and whether the field could start at all.
+const state = { paused: false, status: 'idle', cells: DEFAULT_CELLS };
 const listeners = new Set();
 
 export const fieldStore = {
@@ -58,8 +40,6 @@ function useField(selector, serverValue) {
   );
 }
 
-export const useActiveForm = () => useField((current) => current.activeForm, 0);
-export const useFieldStage = () => useField((current) => current.stage, 'inline');
 export const useFieldPaused = () => useField((current) => current.paused, false);
 export const useFieldStatus = () => useField((current) => current.status, 'idle');
-export const useFieldPoints = () => useField((current) => current.points, DEFAULT_POINTS);
+export const useFieldCells = () => useField((current) => current.cells, DEFAULT_CELLS);

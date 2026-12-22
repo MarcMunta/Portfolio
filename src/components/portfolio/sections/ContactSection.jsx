@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Download, Github, Linkedin, Mail } from 'lucide-react';
 
-import { FORM } from '../../../lib/ascii/fieldStore';
-import { AsciiStage, useFigureCaption } from '../../ascii/AsciiStage';
-import { DecodeText } from '../../ascii/DecodeText';
+import { AsciiStage } from '../../ascii/AsciiStage';
 import { RouteMark } from '../../ui/RouteMark';
 
 const EMAIL = 'marcmclara@gmail.com';
@@ -31,10 +29,9 @@ async function copyText(text) {
   }
 }
 
-// The field ends where it began, on one route: the MM of the signature.
+// The page closes on the paper it opened with: the MM monogram, cut in solid.
 export function ContactSection({ locale }) {
   const year = new Date().getFullYear();
-  const colophon = useFigureCaption({ ...locale, figures: { colophon: locale.footer.colophon } }, 'colophon');
   const [copied, setCopied] = useState(false);
   const { contact } = locale;
 
@@ -51,16 +48,16 @@ export function ContactSection({ locale }) {
   return (
     <footer
       id="contact"
-      className="contact-section"
+      className="contact"
       aria-labelledby="contact-title"
-      data-form={FORM.signature}
-      data-stage="stage-signature"
+      data-ground="signal"
     >
-      <div className="section-shell contact-shell">
-        <div className="contact-main" data-reveal>
-          <span className="section-rule" aria-hidden="true" />
-          <h2 id="contact-title">
-            <DecodeText text={locale.contact.title} duration={1.2} />
+      <AsciiStage figure="signature" locale={locale} className="contact-stage" />
+
+      <div className="shell contact-front">
+        <div className="contact-main">
+          <h2 id="contact-title" className="section-title">
+            {locale.contact.title}
           </h2>
           <p>{locale.contact.desc}</p>
 
@@ -73,20 +70,20 @@ export function ContactSection({ locale }) {
             <ArrowUpRight className="contact-email-arrow" size={32} aria-hidden="true" />
           </a>
 
-          <div className="contact-tools">
+          <div className="actions">
             <button
               type="button"
-              className={`button button-outline contact-copy ${copied ? 'is-done' : ''}`.trim()}
+              className={`button button-line contact-copy ${copied ? 'is-done' : ''}`.trim()}
               onClick={handleCopy}
             >
               {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
               {copied ? contact.copiedLabel : contact.copyLabel}
             </button>
-            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="button button-outline">
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="button button-line">
               <Linkedin size={17} aria-hidden="true" />
               LinkedIn
             </a>
-            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="button button-outline">
+            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="button button-line">
               <Github size={17} aria-hidden="true" />
               GitHub
             </a>
@@ -94,7 +91,7 @@ export function ContactSection({ locale }) {
               href={locale.cvSection.formats.visual.path}
               target="_blank"
               rel="noopener noreferrer"
-              className="button button-outline"
+              className="button button-line"
             >
               <Download size={17} aria-hidden="true" />
               {contact.cvLabel}
@@ -105,14 +102,12 @@ export function ContactSection({ locale }) {
           </p>
         </div>
 
-        <AsciiStage id="stage-signature" form="signature" locale={locale} className="contact-stage" />
-
         <div className="footer-row">
           <div className="footer-sign">
             <RouteMark className="footer-mark" />
             <p>
               © {year} Marc Muntané Clarà
-              <span>{colophon}</span>
+              <span>{locale.footer.colophon}</span>
             </p>
           </div>
           <div className="footer-links">

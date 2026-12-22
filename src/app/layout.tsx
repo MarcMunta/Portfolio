@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Schibsted_Grotesk, Special_Gothic_Expanded_One } from "next/font/google";
 
 import "./globals.css";
 
@@ -10,11 +10,19 @@ const schibsted = Schibsted_Grotesk({
   display: "swap",
 });
 
-// JetBrains Mono sets the ASCII world: the glyph atlas the field is drawn
-// with, the headings and every label. Running text stays in Schibsted.
+// Headings are solid slabs, the opposite of the fine grain of the figures.
+const specialGothic = Special_Gothic_Expanded_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-display",
+  display: "swap",
+});
+
+// JetBrains Mono is the type the field prints with; the page only uses it for
+// captions and data.
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "600"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -51,10 +59,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `${SITE_URL}images/profile/marc-muntane.jpg`,
-        width: 460,
-        height: 460,
-        alt: "Retrato de Marc Muntané Clarà",
+        url: `${SITE_URL}images/social/portfolio.png`,
+        width: 1200,
+        height: 630,
+        alt: "Marc Muntané Clarà: autorretrato impreso en caracteres ASCII",
       },
     ],
   },
@@ -67,8 +75,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#EEECE5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0C0C0B" },
+    { media: "(prefers-color-scheme: light)", color: "#F04A1D" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0B0A" },
   ],
 };
 
@@ -191,7 +199,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="es"
       data-theme="light"
-      className={`${schibsted.variable} ${jetbrainsMono.variable}`}
+      className={`${schibsted.variable} ${specialGothic.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowUpRight, Github } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Github } from 'lucide-react';
 
-import { FORM, SCREEN_STAGE } from '../../../lib/ascii/fieldStore';
 import { AsciiImage } from '../../ascii/AsciiImage';
 import { AsciiStage } from '../../ascii/AsciiStage';
 import { SectionHead } from '../../ascii/SectionHead';
+
+// The paper each application is printed on.
+const GROUND = { rutia: 'night', cpd: 'paper', klime: 'stone' };
 
 const isTypingTarget = (target) =>
   target instanceof HTMLElement &&
@@ -64,153 +66,128 @@ export function ProjectsSection({ locale, projects }) {
   }, [jumpTo, projects]);
 
   return (
-    <section id="projects" className="portfolio-section projects-section" aria-labelledby="projects-title">
-      <div className="section-shell">
-        <SectionHead
-          id="projects-title"
-          title={projectsSection.title}
-          desc={projectsSection.desc}
-          aside={
-            <p className="key-hint">
-              <kbd>1</kbd>
-              <kbd>2</kbd>
-              <kbd>3</kbd>
-              <span>{projectsSection.keyHint}</span>
-            </p>
-          }
-        />
+    <section id="projects" aria-labelledby="projects-title">
+      <div className="opening" data-ground="paper">
+        <div className="shell">
+          <SectionHead
+            id="projects-title"
+            title={projectsSection.title}
+            desc={projectsSection.desc}
+            aside={
+              <p className="key-hint">
+                <kbd>1</kbd>
+                <kbd>2</kbd>
+                <kbd>3</kbd>
+                <span>{projectsSection.keyHint}</span>
+              </p>
+            }
+          />
 
-        <nav className="project-index" aria-label={projectsSection.indexLabel} data-reveal>
-          <ol>
-            {projects.map((project, index) => {
-              const isActive = project.id === activeId;
-
-              return (
+          <nav className="index" aria-label={projectsSection.indexLabel}>
+            <ol>
+              {projects.map((project, index) => (
                 <li key={project.id}>
                   <a
                     href={`#app-${project.id}`}
                     onClick={(event) => jumpTo(project.id, event)}
-                    className={`project-index-row ${isActive ? 'is-active' : ''}`.trim()}
-                    aria-current={isActive ? 'true' : undefined}
+                    className="index-row"
+                    aria-current={project.id === activeId ? 'true' : undefined}
                   >
-                    <span className="project-index-key" aria-hidden="true">
+                    <span className="index-key" aria-hidden="true">
                       {index + 1}
                     </span>
                     <strong>{project.title}</strong>
-                    <span className="project-index-category">{project.category}</span>
-                    <span className="project-index-status">{project.status}</span>
+                    <span>{project.category}</span>
+                    <span>{project.status}</span>
+                    <ArrowDownRight size={26} aria-hidden="true" />
                   </a>
                 </li>
-              );
-            })}
-          </ol>
-        </nav>
-
-        <div className="projects-list">
-          {projects.map((project, index) => (
-            <ProjectArticle
-              key={project.id}
-              project={project}
-              number={index + 1}
-              labels={labels}
-              locale={locale}
-            />
-          ))}
+              ))}
+            </ol>
+          </nav>
         </div>
       </div>
+
+      {projects.map((project) => (
+        <Chapter key={project.id} project={project} labels={labels} locale={locale} />
+      ))}
     </section>
   );
 }
 
-function ProjectArticle({ project, number, labels, locale }) {
+// An application is a chapter on its own paper: a full-screen poster with its
+// figure, then the real screens and what Marc did in it.
+function Chapter({ project, labels, locale }) {
   const titleId = `app-${project.id}-title`;
-  const stageId = `stage-${project.id}`;
 
   return (
     <article
       id={`app-${project.id}`}
-      className="project"
+      className={`chapter chapter-${project.id}`}
       aria-labelledby={titleId}
       data-application={project.id}
-      data-form={FORM[project.id]}
-      data-stage={`${stageId} ${SCREEN_STAGE}`}
+      data-ground={GROUND[project.id]}
       tabIndex={-1}
     >
-      <div className="project-stage-column">
-        <AsciiStage id={stageId} form={project.id} locale={locale} className="project-stage" />
+      <div className="poster">
+        <AsciiStage figure={project.id} locale={locale} className="poster-stage" />
+
+        <div className="shell poster-front">
+          <header className="poster-head">
+            <h3 id={titleId} className="poster-title">
+              {project.title}
+            </h3>
+            <p className="poster-meta">
+              <span>{project.category}</span>
+              <span>{project.status}</span>
+            </p>
+          </header>
+
+          <div className="poster-lead" data-reveal>
+            <p>{project.summary}</p>
+            <div className="actions">
+              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="button button-solid">
+                {labels.liveDemo}
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </a>
+              {project.repoLinks?.map((repo) => (
+                <a
+                  key={repo.url}
+                  href={repo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="button button-line"
+                >
+                  <Github size={17} aria-hidden="true" />
+                  {labels.sourceCode}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <dl className="facts">
+            {project.facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
 
-      <div className="project-body">
-        <header className="project-head" data-reveal>
-          <h3 id={titleId} className="project-title">
-            {project.title}
-          </h3>
-          <p className="project-meta">
-            <span className="project-number" aria-hidden="true">
-              {String(number).padStart(2, '0')}
-            </span>
-            <span>{project.category}</span>
-            <span>{project.status}</span>
-          </p>
-          <p className="project-summary">{project.summary}</p>
-        </header>
-
-        <dl className="project-facts" data-reveal>
-          {project.facts.map((fact) => (
-            <div key={fact.label}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="project-actions" data-reveal>
-          <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="button button-ink">
-            {labels.liveDemo}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-          {project.repoLinks?.map((repo) => (
-            <a
-              key={repo.url}
-              href={repo.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="button button-outline"
-            >
-              <Github size={17} aria-hidden="true" />
-              {labels.sourceCode}
-            </a>
-          ))}
-        </div>
-
-        <dl className="project-specs" data-reveal>
-          <div>
-            <dt>{labels.role}</dt>
-            <dd>{project.role}</dd>
-          </div>
-          <div>
-            <dt>{labels.stack}</dt>
-            <dd>
-              <ul className="tag-list">
-                {project.tags.map((tag) => (
-                  <li key={tag}>{tag}</li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        </dl>
-
+      <div className="shell chapter-body">
         <AsciiImage
           src={project.image}
           alt={project.imageAlt}
           width={project.imageWidth}
           height={project.imageHeight}
-          className="project-shot"
+          className="shot"
         >
           <figcaption>{project.imageAlt}</figcaption>
         </AsciiImage>
 
-        <div className="project-evidence" data-reveal>
+        <div className="evidence">
           <h4>{labels.evidence}</h4>
           <ul>
             {project.highlights.map((highlight) => (
@@ -219,13 +196,24 @@ function ProjectArticle({ project, number, labels, locale }) {
           </ul>
         </div>
 
+        <dl className="specs">
+          <div>
+            <dt>{labels.role}</dt>
+            <dd>{project.role}</dd>
+          </div>
+          <div>
+            <dt>{labels.stack}</dt>
+            <dd>{project.tags.join(', ')}</dd>
+          </div>
+        </dl>
+
         {project.detailImage ? (
           <AsciiImage
             src={project.detailImage}
             alt={project.detailAlt}
             width={project.detailWidth}
             height={project.detailHeight}
-            className="project-shot project-shot-detail"
+            className="shot shot-detail"
           >
             <figcaption>{project.detailAlt}</figcaption>
           </AsciiImage>

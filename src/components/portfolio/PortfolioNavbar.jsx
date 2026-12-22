@@ -1,10 +1,41 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Moon, Pause, Play, Sun } from 'lucide-react';
 
 import { fieldStore, useFieldPaused, useFieldStatus } from '../../lib/ascii/fieldStore';
 import { RouteMark } from '../ui/RouteMark';
+
+// The header takes the colours of the sheet of paper it is passing over.
+function useGroundUnder(headerRef) {
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const header = headerRef.current;
+      if (!header) return;
+      const line = header.offsetHeight / 2;
+      const under = Array.from(document.querySelectorAll('[data-ground]:not([data-ground] [data-ground])')).find(
+        (element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.top <= line && rect.bottom > line;
+        }
+      );
+      if (under) header.dataset.over = under.dataset.ground;
+    };
+    const queue = () => {
+      if (!raf) raf = window.requestAnimationFrame(read);
+    };
+    queue();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      window.cancelAnimationFrame(raf);
+    };
+  }, [headerRef]);
+}
 
 export function PortfolioNavbar({
   showNav,
@@ -19,10 +50,12 @@ export function PortfolioNavbar({
   toggleTheme,
   onNavClick,
 }) {
+  const headerRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const paused = useFieldPaused();
   const fieldStatus = useFieldStatus();
   const { labels } = locale;
+  useGroundUnder(headerRef);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -42,6 +75,8 @@ export function PortfolioNavbar({
 
   return (
     <header
+      ref={headerRef}
+      data-over="signal"
       className={`site-header ${showNav || menuOpen ? 'is-visible' : 'is-hidden'} ${
         menuOpen ? 'is-menu-open' : ''
       }`}
@@ -57,7 +92,7 @@ export function PortfolioNavbar({
           aria-label="Marc Muntané Clarà"
         >
           <RouteMark className="brand-mark" />
-          <span className="brand-copy">marc muntané</span>
+          <span className="brand-copy">Marc Muntané</span>
         </a>
 
         <div id="site-index" className="nav-links">

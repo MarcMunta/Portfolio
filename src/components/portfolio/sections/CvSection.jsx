@@ -49,10 +49,11 @@ export function CvSection({ locale }) {
   return (
     <section
       id="cv"
-      className="portfolio-section cv-section"
+      className="section cv"
       aria-labelledby="cv-title"
+      data-ground="paper"
     >
-      <div className="section-shell">
+      <div className="shell">
         <SectionHead id="cv-title" title={locale.cvSection.title} desc={locale.cvSection.desc} />
 
         <div className={`cv-showcase cv-showcase-${activeFormat}`} data-reveal>
@@ -151,17 +152,17 @@ export function CvSection({ locale }) {
               ))}
             </ul>
 
-            <div className="cv-actions">
+            <div className="actions">
               <a
                 href={selectedFormat.path}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="button button-ink"
+                className="button button-solid"
               >
                 {locale.cvSection.openLabel}
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>
-              <a href={selectedFormat.path} download className="button button-outline">
+              <a href={selectedFormat.path} download className="button button-line">
                 {locale.cvSection.downloadLabel}
                 <Download size={18} aria-hidden="true" />
               </a>
