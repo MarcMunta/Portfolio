@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
 
-const REVEAL_SELECTOR = '[data-reveal]:not([data-in]), [data-draw]:not([data-in])';
+const REVEAL_SELECTOR = '[data-reveal]:not([data-in])';
 
-// The hero entrance is pure CSS (see `html[data-motion='on']` in globals.css),
-// so it never waits on JavaScript. This hook only marks sheets and pictograms
-// as they enter the viewport: reveals rise in, pictograms draw stroke by stroke.
+// Marks headings and screenshots as they enter the viewport: that is when the
+// key word of a heading gains its weight. Everything is readable before that.
 // It re-scans when the language changes, because re-keyed rows are new nodes.
 export function usePortfolioAnimations({ mainRef, language }) {
   useEffect(() => {

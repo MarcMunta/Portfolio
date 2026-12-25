@@ -1,151 +1,110 @@
 ---
-name: Dos tintas
-description: A run of posters on coloured paper, each with a lit 3D figure printed in ASCII with a dark ink and a light one.
+name: Plano secuencia
+description: The page is one continuous shot printed in ASCII characters. Scrolling moves the camera; one wide typeface is set over it.
 colors:
-  signal-paper: "#f04a1d"
-  signal-ink: "#0e0a08"
-  signal-title: "#fff6ea"
-  paper: "#eeeeec"
-  paper-ink: "#0e0e0d"
-  paper-accent: "#c2340c"
-  night-paper: "#0e0e0d"
-  night-ink: "#f0eee8"
-  night-accent: "#ff6a3d"
-  stone-paper: "#b3b4b0"
-  stone-ink: "#0e0e0d"
-  stone-accent: "#7d1f02"
+  paper: "#f1efe9"
+  ink: "#131418"
+  room: "#0b0b0e"
+  light: "#f4f0e9"
+  net-light: "#e6eafb"
+  net-dark: "#060a20"
+  rutia-light: "#f6ead3"
+  cpd-light: "#dff0e7"
+  arch-light: "#fbe3cf"
 typography:
-  display:
-    fontFamily: "Special Gothic Expanded One, Arial Black, sans-serif"
-    fontSize: "clamp(2.3rem, 7vw, 6rem)"
-    fontWeight: 400
-    lineHeight: 0.96
-    letterSpacing: "-0.025em"
+  name:
+    fontFamily: "Mona Sans, Segoe UI, system-ui, sans-serif"
+    fontSize: "min(calc((100vw - 2 * gutter) / 7.05), 34vh)"
+    fontWeight: 850
+    fontStretch: "112%"
+    letterSpacing: "-0.045em"
   title:
-    fontFamily: "Special Gothic Expanded One, Arial Black, sans-serif"
-    fontSize: "clamp(1.4rem, 2.9vw, 2.6rem)"
-    fontWeight: 400
-    lineHeight: 1.02
+    fontFamily: "Mona Sans, Segoe UI, system-ui, sans-serif"
+    fontSize: "clamp(3.25rem, fit to the column, 17rem)"
+    fontWeight: 800
+    letterSpacing: "-0.035em"
+  result:
+    fontFamily: "Mona Sans, Segoe UI, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 3.5vw, 3.5rem)"
+    fontWeight: 500
     letterSpacing: "-0.02em"
-  lead:
-    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
-    fontSize: "clamp(1.1rem, 1.5vw, 1.35rem)"
-    fontWeight: 400
-    lineHeight: 1.45
   body:
-    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
+    fontFamily: "Mona Sans, Segoe UI, system-ui, sans-serif"
     fontSize: "1.0625rem"
-    fontWeight: 400
-    lineHeight: 1.55
-  caption:
-    fontFamily: "JetBrains Mono, ui-monospace, monospace"
-    fontSize: "0.75rem"
-    fontWeight: 400
-    lineHeight: 1.5
-rounded:
-  none: "0px"
+    fontWeight: 450
 spacing:
-  gutter: "clamp(1.25rem, 4vw, 3.5rem)"
-  gap: "clamp(1rem, 2.4vw, 2.5rem)"
-  shell: "1600px"
-  header: "64px"
-components:
-  button-solid:
-    backgroundColor: "{colors.paper-ink}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.none}"
-    padding: "0 1.35rem"
-    height: "52px"
-  button-line:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.paper-ink}"
-    rounded: "{rounded.none}"
-    padding: "0 1.35rem"
-    height: "52px"
+  gutter: "clamp(1.25rem, 4.2vw, 4.5rem)"
 ---
 
-# Design System: Dos tintas
+# Design System: Plano secuencia
 
 ## Overview
 
-The page is a run of posters on coloured paper. On each sheet a lit 3D scene is printed as text in two inks, the way a drawing on toned paper uses charcoal and chalk: whatever is darker than the paper is printed in the dark ink, whatever is lighter in the light one, and the paper itself is the middle tone. It opens with Marc's face on vermilion and closes on the same paper with his monogram cut in solid.
+One shot, no cuts. The camera starts on Marc's face, goes in through the eye, and comes out of it at the end. In between it crosses a neural network, the routes of Rutia, the towers of the data-centre map, an interface, a garment and an arch. Everything is printed with the same 95 characters, and the visitor moves the camera by scrolling.
 
-Two materials carry everything. The figures are fine grain (JetBrains Mono, about 20,000 characters per window). The headings are the opposite: solid slabs in Special Gothic Expanded One. Schibsted Grotesk sets every sentence.
+| Section | Scene | What it shows |
+| --- | --- | --- |
+| `#hero` | `face` | The portrait; scrolling goes into the eye |
+| `#ai`, `#ask` | `net` | A network; a question sends a pulse through it |
+| `#app-rutia` | `rutia` | Spain in relief with the routes lit |
+| `#app-cpd` | `cpd` | Towers by municipality, height is the score |
+| `#frontend` | `screen` | An interface in layers that closes and turns into a phone |
+| `#app-klime` | `klime` | The hoodie |
+| `#contribute` | `arch` | Stones that close an arch with the last piece |
+| `#experience` | `years` | The year being read |
+| `#cv` | `calm` | Almost nothing, so the documents lead |
+| `#contact` | `farewell` | Back out to the portrait |
 
-## Papers
+Routes, municipalities, scores and years are real data. The relief of Spain, the network and the interface are illustrations.
 
-A sheet is any element with `data-ground`. It redefines the text colours and, as `--field-*`, the inks and the lightness (`--field-tone`) its figures are printed with. The engine reads them from CSS, so a figure crossing from one sheet to the next changes ink at the edge. The header copies the paper it passes over (`data-over`).
+## Colour
 
-| Paper | Where | Light theme | Dark theme |
-|---|---|---|---|
-| `signal` | Hero, Systems, Contact | Vermilion, black text, cream titles | Near black, vermilion titles; mid tones print in vermilion |
-| `paper` | Index, CPD, Experience, CV | Neutral white, black text | Charcoal, bone text |
-| `night` | Rutia, Data, Education | Near black, bone text | Black |
-| `stone` | Klime, Product | Mid grey, printed with black and white | Dark grey |
+Every scene names five tones the film prints with (`--ground --low --mid --high --accent`) and the colours of its text (`--ink --soft --line --button --on-button --mark`), once for light and once for dark. They live at the top of `globals.css`; the film reads them from there.
 
-Rules:
-- Body text keeps 4.5:1 on its paper. Cream on vermilion is 3.4:1, so it is only for titles.
-- `--accent` is the accent as text; `--signal` is a fill, for the hover of index rows and links.
-- Vermilion is the only hue. Screenshots and the photograph under the lens bring their own colours.
+- Light theme: ink on coloured paper, and the interface scene is the dark one. Dark theme: light in a dark room, and the interface scene is the white flash.
+- When the ground is light the scene is printed (dark is ink, no glow). When it is dark, light draws it.
+- Text keeps 4.5:1, and large text 3:1, against its ground in both themes.
 
 ## Type
 
-- **Slab** (`--font-slab`): name, section and project titles, figures, places in the log, the email. Never below 1.1rem, never above 6rem, tracking -0.02 to -0.03em.
-- **Text** (`--font-body`): everything read as a sentence, plus navigation, buttons and labels. Measure under 60ch.
-- **Mono** (`--font-code`): figure captions, periods, keys. It is the type the figures are printed with, so it is never a heading and never prose.
+- Mona Sans for everything that is read. Titles open from narrow to wide as they arrive (`font-stretch`); nothing else animates its letters.
+- JetBrains Mono exists only inside the canvas. No monospace in the page.
+- In copy, `*word*` marks the heavy word (`Weighted`).
+- No labels above headings and no numbers before them.
 
-No labels above headings: a section opens with its title.
+## The portrait
+
+The face has to look like Marc. That rules everything else:
+
+- It is printed flat, in the colours of the photograph, with no relief and no distortion. The light theme lifts the skin a little because characters lay more ink than the tone asks for.
+- It is solid. Hair, shirt and shoulders always stay lighter than the dark ground, the space between characters is filled with their own colour, and where text or the edge of the photograph begins the body fades out smoothly. No holes, no torn edges. In code: `whole`, `wash` and `uFade` in `scenes/face.js`.
+- On a phone the face takes the room left above the text, so nothing covers it.
+- Under the pointer or the finger, a lens shows the photograph itself.
+- Any change to the engine or the portrait is checked against the photograph, side by side, in both themes.
+
+## The film
+
+`src/lib/film/` holds the engine, the shaders and one file per scene. `src/components/film/Film.jsx` drives it.
+
+- A scene is rendered at 4 x 6 pixels per cell. Each cell picks the character whose shape is closest, comparing six regions.
+- Where one scene takes over from the next, cells join in blocks of 2, 4, 8 and 16 and print one large character: a torn wave of type that travels with the section boundary.
+- `data-scene` marks a shot. `data-quiet` keeps characters away from text. `data-mark` pins a label to a point of the scene. `data-year` tells the career scene which year is being read. `data-front` marks where the text starts, so the portrait can use the room above it. `data-fade` text leaves before it reaches the portrait.
+- A new text block over a scene needs `data-quiet`, or it will be printed over.
+- The films in the profile README (MarcMunta/MarcMunta, `tools/film`) are shot with this engine and these scenes. `cell` in `createFilm` and `frame` in the arch exist for them. After changing a scene, film them again.
+
+## The network that answers
+
+`#ask` runs a small attention network trained for this page: `scripts/ask/` (questions, training) writes `public/models/ask.bin` and `src/lib/ask/card.json`. It chooses among written answers, shows how much each word weighed, and has a topic for what is not in the portfolio. The figures on the page come from the card. `EXAM` in `questions.py` is never used to train or to tune.
 
 ## Layout
 
-- Shell of 1600px with a fluid gutter. Papers and figures run edge to edge.
-- **Hero:** the portrait fills the right 56% and is cropped by the bottom edge. The name reaches the face without covering it.
-- **Chapters:** each application has a full-screen poster (title top left, summary and actions bottom left, data bottom right, figure behind) and then a body with the real screen at full width, the evidence and the role. Text never sits on a figure.
-- **Disciplines:** three papers side by side; the one under the pointer or holding focus grows. The text column has a fixed width, so it does not reflow while the panels move.
-- **Experience and studies:** typography only. Not every section needs a figure.
-- **Up to 1180px** the navigation moves into the menu and the contact buttons wrap.
-- **Up to 900px** posters stack: title, figure across the whole width, caption, data, summary. Figures stay at full strength, never as a backdrop behind text.
-- **Up to 600px** main actions go full width and the brand is reduced to the monogram.
+- On a desktop the text takes one side and the camera frames its subject on the other. Upright screens put the subject above and the text below.
+- Up to 1120px the navigation is a full-width menu.
+- Keys 1, 2 and 3 go to the projects.
 
-Separation is by paper and by rules: 3px to open a block, 1.5px between rows. No shadows, no radius, no cards.
+## Motion and fallbacks
 
-## The field
-
-`src/components/ascii/AsciiField.jsx` finds the stages (`data-figure`) and the papers (`data-ground`) and hands their rectangles to `src/lib/ascii/engine.js` every frame. The canvas is fixed between the papers (z -1) and the text (z 1), so a section must not create a stacking context.
-
-1. **Scene.** Each visible figure renders its own small scene at 4x6 pixels per character: light in red, accent in green, how assembled it is in blue, coverage in alpha.
-2. **Cells.** Each cell is compared with its paper to choose the ink, split in six regions, and given the printable ASCII character whose own ink is closest to those six values.
-3. **Print.** Characters are stamped from an atlas set in JetBrains Mono 600 over a thin wash of the same ink, which gives masses their weight.
-
-Figures live in `src/lib/ascii/figures/` and are built when first needed or while the page is idle:
-- **0 Portrait and 3 Klime:** a photograph with a soft relief, so they turn a few degrees and catch the light (`scripts/gen_sheets.py`).
-- **1 Rutia:** the real routes over a relief of Spain. The ranges are placed by hand as an illustration, not a survey.
-- **2 CPD:** the 28 scored municipalities as towers; height is the score, vermilion the viable ones.
-- **4 Product, 5 Data, 6 Systems, 7 Signature:** lit solids. The data series are an illustration.
-
-Motion:
-- A figure gathers out of drifting characters in 1.5s when a third of its stage is on screen, and lets go when it leaves.
-- Figures sway slowly and lean towards the pointer.
-- On the portrait the pointer is a lens on the original photograph. On touch the lens follows the finger, and crosses the face by itself when nobody holds it.
-- The pause button and `prefers-reduced-motion` hold everything still, fully assembled.
-- Without WebGL the hero shows a still print (`src/app/portrait.webp`) and the other stages close up.
-
-## Components
-
-- **Buttons:** 52px, square, 1.5px border. Solid inverts on hover, line fills with ink.
-- **Rows** (index, master projects, CV format): full-width, separated by rules; on hover the row fills and its content steps in.
-- **ASCII image:** screenshots print as characters and develop top to bottom behind a vermilion line.
-- **Caption:** "fig. N" plus one sentence that says what the figure is, in the three languages. It decodes when it enters view; headings do not.
-
-## Do
-
-- Give a new figure real data or a real object, light it, and check that it reads at 390px.
-- Choose the paper first: it decides the inks.
-- Write every caption and label in Spanish, Catalan and English.
-
-## Don't
-
-- Don't put text over a figure, or a figure behind text.
-- Don't add a second hue, gradients, shadows, rounded corners or glass.
-- Don't set headings in mono or prose in slab.
-- Don't add a figure to a section that is a list.
+- The pause button stops everything that moves on its own; scrolling still moves the camera.
+- With reduced motion there is no smoothing, no wave between scenes and no movement of its own.
+- When a machine is slow, the sharpness of the characters goes down before the rhythm does.
+- Without WebGL2 the opening shows the photograph and each section keeps its ground colour. No content depends on the canvas.

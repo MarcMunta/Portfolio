@@ -39,12 +39,14 @@ The portfolio presents a developer through working products and bounded evidence
 ## Brand Commitments
 
 - Use the name Marc Muntané Clarà and Marc's real portrait.
-- The identity is lit 3D figures printed in ASCII with two inks on coloured paper, from Marc's portrait to each project; it must keep pause, reduced-motion, and no-WebGL fallbacks.
+- The identity is «Plano secuencia»: one continuous shot printed in ASCII characters that starts on Marc's face and that the visitor moves by scrolling. It must keep pause, reduced-motion, and no-WebGL fallbacks.
+- The portrait must stay faithful to the photograph at every moment, also during transitions.
+- The page leads with three things: AI, frontend, and what Marc contributes to a team.
 - The user explicitly wants a visually spectacular, creative portfolio and grants freedom to replace the current composition.
 
 ## Evidence on Hand
 
-- Localized product copy: `src/data/portfolioContent.jsx` and `src/data/portfolioProjects.jsx`.
+- Localized product copy: `src/data/content/` and `src/data/portfolioProjects.jsx`.
 - Project covers: `public/images/projects/`.
 - Live demos for Rutia (Proyecto-1), the data-centre map (Proyecto-3), and Klime; public repositories for Proyecto-1 and Proyecto-3.
 - Rutia and the data-centre map are team projects: describe Marc's contribution, not sole authorship.

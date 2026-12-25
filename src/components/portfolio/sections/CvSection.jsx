@@ -1,183 +1,86 @@
-'use client';
-
 import React, { useState } from 'react';
-import { ArrowUpRight, Download, FileText } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 
-import { AsciiImage } from '../../ascii/AsciiImage';
-import { SectionHead } from '../../ascii/SectionHead';
+import { SmartLink } from '../../ui/SmartLink';
+import { Title } from '../../ui/Title';
 
-const CV_LANGUAGES = {
-  visual: [
-    { code: 'ES', path: 'docs/cv/marc-muntane-clara-cv-es.pdf' },
-    { code: 'CA', path: 'docs/cv/marc-muntane-clara-cv-ca.pdf' },
-    { code: 'EN', path: 'docs/cv/marc-muntane-clara-cv-en.pdf' },
-  ],
-  ats: [
-    { code: 'ES', path: 'docs/cv/marc-muntane-clara-cv-es-ats.pdf' },
-    { code: 'CA', path: 'docs/cv/marc-muntane-clara-cv-ca-ats.pdf' },
-    { code: 'EN', path: 'docs/cv/marc-muntane-clara-cv-en-ats.pdf' },
-  ],
-};
+const pathOf = (format, language) => `docs/cv/marc-muntane-clara-cv-${language}${format === 'ats' ? '-ats' : ''}.pdf`;
 
 export function CvSection({ locale }) {
-  const [activeFormat, setActiveFormat] = useState('visual');
-  const selectedFormat = locale.cvSection.formats[activeFormat];
-  const formatEntries = Object.entries(locale.cvSection.formats);
+  const [active, setActive] = useState('visual');
+  const { cvSection, labels, language } = locale;
+  const selected = cvSection.formats[active];
+  const formats = Object.entries(cvSection.formats);
 
-  const handleFormatKeyDown = (event, index) => {
-    const lastIndex = formatEntries.length - 1;
-    let nextIndex = index;
-
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      nextIndex = index === lastIndex ? 0 : index + 1;
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      nextIndex = index === 0 ? lastIndex : index - 1;
-    } else if (event.key === 'Home') {
-      nextIndex = 0;
-    } else if (event.key === 'End') {
-      nextIndex = lastIndex;
-    } else {
-      return;
-    }
-
+  const handleKeyDown = (event, index) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    let next = index;
+    if (step) next = (index + step + formats.length) % formats.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = formats.length - 1;
+    else return;
     event.preventDefault();
-    const nextFormat = formatEntries[nextIndex][0];
-    setActiveFormat(nextFormat);
-    requestAnimationFrame(() => document.getElementById(`cv-format-${nextFormat}`)?.focus());
+    const [key] = formats[next];
+    setActive(key);
+    requestAnimationFrame(() => document.getElementById(`cv-format-${key}`)?.focus());
   };
 
   return (
-    <section
-      id="cv"
-      className="section cv"
-      aria-labelledby="cv-title"
-      data-ground="paper"
-    >
-      <div className="shell">
-        <SectionHead id="cv-title" title={locale.cvSection.title} desc={locale.cvSection.desc} />
+    <section id="cv" className="scene cv" data-scene="calm" aria-labelledby="cv-title">
+      <div className="shell cv-grid">
+        <div className="cv-text">
+          <Title id="cv-title">{cvSection.title}</Title>
+          <p className="lead" data-quiet="0">
+            {cvSection.desc}
+          </p>
 
-        <div className={`cv-showcase cv-showcase-${activeFormat}`} data-reveal>
-          <div className="cv-specimen-bar">
-            <span aria-live="polite">{selectedFormat.meta}</span>
-            <nav className="cv-language-links" aria-label={locale.cvSection.languageLabel}>
-              {CV_LANGUAGES[activeFormat].map((option) => {
-                const isCurrent = selectedFormat.path === option.path;
-
-                return (
-                  <a
-                    key={option.code}
-                    href={option.path}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-current={isCurrent ? 'page' : undefined}
-                  >
-                    {option.code}
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div
-            id="cv-preview-panel"
-            className="cv-preview-panel"
-            role="tabpanel"
-            aria-labelledby={`cv-format-${activeFormat}`}
-          >
-            <a
-              href={selectedFormat.path}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cv-preview-link"
-              aria-label={`${locale.cvSection.openLabel}: ${selectedFormat.label}`}
-            >
-              <div className="cv-preview-toolbar">
-                <span>
-                  <FileText size={16} aria-hidden="true" />
-                  {selectedFormat.previewLabel}
-                </span>
-                <span>{selectedFormat.meta}</span>
-              </div>
-              <div className="cv-preview-stage">
-                <AsciiImage
-                  key={selectedFormat.previewPath}
-                  src={selectedFormat.previewPath}
-                  alt={selectedFormat.previewAlt}
-                  width={1191}
-                  height={1685}
-                  className="cv-preview-image"
-                />
-                <span className="cv-preview-open" aria-hidden="true">
-                  {locale.cvSection.openLabel}
-                  <ArrowUpRight size={17} />
-                </span>
-              </div>
-            </a>
-          </div>
-
-          <aside className="cv-summary" aria-labelledby="cv-summary-title">
-            <h3 id="cv-summary-title">{locale.cvSection.summaryTitle}</h3>
-            <p className="cv-summary-intro">{locale.cvSection.summaryIntro}</p>
-
-            <div className="cv-format-selector" role="tablist" aria-label={locale.cvSection.formatLabel}>
-              {formatEntries.map(([formatKey, format], index) => {
-                const isActive = activeFormat === formatKey;
-
-                return (
-                  <button
-                    key={formatKey}
-                    id={`cv-format-${formatKey}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-controls="cv-preview-panel"
-                    tabIndex={isActive ? 0 : -1}
-                    className={isActive ? 'is-active' : undefined}
-                    onClick={() => setActiveFormat(formatKey)}
-                    onKeyDown={(event) => handleFormatKeyDown(event, index)}
-                  >
-                    <span>
-                      <strong>{format.label}</strong>
-                      <small>{format.description}</small>
-                    </span>
-                    <em>{format.badge}</em>
-                  </button>
-                );
-              })}
-            </div>
-
-            <ul className="cv-facts">
-              {locale.cvSection.facts.map((fact) => (
-                <li key={fact}>{fact}</li>
-              ))}
-            </ul>
-
-            <div className="actions">
-              <a
-                href={selectedFormat.path}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="button button-solid"
+          <div className="cv-formats" role="tablist" aria-label={cvSection.formatLabel}>
+            {formats.map(([key, format], index) => (
+              <button
+                key={key}
+                id={`cv-format-${key}`}
+                type="button"
+                role="tab"
+                aria-selected={active === key}
+                aria-controls="cv-preview"
+                tabIndex={active === key ? 0 : -1}
+                onClick={() => setActive(key)}
+                onKeyDown={(event) => handleKeyDown(event, index)}
               >
-                {locale.cvSection.openLabel}
-                <ArrowUpRight size={18} aria-hidden="true" />
-              </a>
-              <a href={selectedFormat.path} download className="button button-line">
-                {locale.cvSection.downloadLabel}
-                <Download size={18} aria-hidden="true" />
-              </a>
-            </div>
+                <strong>{format.label}</strong>
+                <span>{format.description}</span>
+              </button>
+            ))}
+          </div>
 
-            <a
-              href={selectedFormat.generalPath}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cv-general-link"
-            >
-              {locale.cvSection.generalLabel}
-              <ArrowUpRight size={15} aria-hidden="true" />
+          <div className="actions">
+            <a href={selected.path} target="_blank" rel="noopener noreferrer" className="button">
+              {cvSection.openLabel}
+              <ArrowUpRight size={18} aria-hidden="true" />
             </a>
-          </aside>
+            <a href={selected.path} download className="button button-quiet">
+              {cvSection.downloadLabel}
+              <Download size={18} aria-hidden="true" />
+            </a>
+          </div>
+
+          <nav className="links" data-quiet="0" aria-label={cvSection.languageLabel}>
+            {['es', 'ca', 'en'].map((code) => (
+              <a key={code} href={pathOf(active, code)} target="_blank" rel="noopener noreferrer" className="link" lang={code} aria-current={code === language ? 'true' : undefined}>
+                <span>{{ es: 'Español', ca: 'Català', en: 'English' }[code]}</span>
+              </a>
+            ))}
+            <SmartLink href={selected.generalPath} newTab={labels.opensNew}>
+              {cvSection.generalLabel}
+            </SmartLink>
+          </nav>
+        </div>
+
+        <div id="cv-preview" className="cv-preview" role="tabpanel" aria-labelledby={`cv-format-${active}`}>
+          <a href={selected.path} target="_blank" rel="noopener noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img key={selected.previewPath} src={selected.previewPath} alt={selected.previewAlt} width={1191} height={1685} loading="lazy" decoding="async" />
+          </a>
         </div>
       </div>
     </section>

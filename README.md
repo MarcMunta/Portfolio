@@ -13,11 +13,11 @@ Cada caso resume aportación, evidencia y enlaces útiles. El contenido está di
 ## Stack del portfolio
 
 - Next.js 15 y React 19, CSS propio.
-- Identidad «Dos tintas»: una serie de carteles sobre papel de color. En cada uno, una escena 3D iluminada (three.js) se imprime como texto en dos tintas, una oscura para las sombras y otra clara para las luces.
-- El motor (`src/lib/ascii/engine.js`) trabaja en tres pasadas: renderiza la figura a 4x6 píxeles por carácter, elige para cada celda la tinta y el carácter ASCII cuya forma más se parece a lo que tiene detrás, y estampa el resultado desde un atlas de JetBrains Mono.
-- Figuras (`src/lib/ascii/figures/`): el retrato y la sudadera de Klime salen de fotos con relieve (`scripts/gen_sheets.py`); las rutas de Rutia y los municipios del mapa CPD, de los datos de los proyectos (`scripts/gen_plot.py`). El relieve de España y las series de «Datos» son ilustrativos.
-- Special Gothic Expanded One, Schibsted Grotesk y JetBrains Mono mediante `next/font`.
-- Respeta `prefers-reduced-motion` y se puede pausar; sin WebGL la portada enseña el retrato impreso y el resto de figuras se recogen.
+- Identidad «Plano secuencia»: la página es un solo plano impreso con caracteres ASCII y el scroll mueve la cámara. Entra por el ojo del retrato, pasa por una red neuronal, las rutas de Rutia, el mapa de centros de datos, una interfaz, la sudadera de Klime y un arco, y vuelve a salir al retrato.
+- El motor está en `src/lib/film/`: three.js dibuja cada escena en 3D y dos pasadas en WebGL2 eligen, celda a celda, el carácter que más se parece a su forma. Cada escena tiene su archivo en `src/lib/film/scenes/`. El retrato y la sudadera salen de fotos (`scripts/gen_sheets.py`); las rutas y los municipios, de los datos de los proyectos (`scripts/gen_plot.py`). El relieve de España, la red y la interfaz son ilustraciones.
+- «Pregúntale a mi portfolio» usa una red de atención de 51.269 parámetros entrenada desde cero en `scripts/ask/`. Elige entre respuestas ya escritas y enseña cuánto pesó cada palabra. Acierta 58 de 64 preguntas que nunca había visto. Funciona en el navegador y no envía nada.
+- Mona Sans variable mediante `next/font`; JetBrains Mono solo para los caracteres del plano.
+- Respeta `prefers-reduced-motion` y se puede pausar; sin WebGL la portada enseña la foto y las secciones quedan con su color de fondo.
 - CV dual: los tres diseños Canva originales para lectura humana y una versión ATS de una columna para procesos de selección.
 - Selector accesible, previsualizaciones reales y packs trilingües ES/CA/EN sin alterar los colores del documento.
 - Export estático para GitHub Pages.
@@ -31,6 +31,12 @@ npm.cmd run cv:build
 npm.cmd run cv:verify
 npm.cmd run build
 npm.cmd run dev
+```
+
+Para volver a entrenar la red (Python con PyTorch, en CPU, de 1 a 3 minutos):
+
+```powershell
+python scripts/ask/train.py
 ```
 
 La app local abre en `http://localhost:3000`. La versión publicada vive en <https://marcmunta.github.io/Portfolio/>.

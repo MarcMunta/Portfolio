@@ -41,7 +41,7 @@ export function useNavigationState() {
       ease: 'power3.inOut',
       scrollTo: {
         y: target,
-        offsetY: section === 'projects' ? 0 : 95,
+        offsetY: 0,
       },
     });
   }, []);

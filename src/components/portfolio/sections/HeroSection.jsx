@@ -1,66 +1,41 @@
 import React from 'react';
-import { ArrowDownRight, Download } from 'lucide-react';
+import { ArrowDown, Download } from 'lucide-react';
 
-import { AsciiStage } from '../../ascii/AsciiStage';
-
-// The page opens as a poster: Marc, printed in two inks on coloured paper. The
-// characters gather out of noise into his face; the cursor is a lens that shows
-// the photograph they were set from.
 export function HeroSection({ locale, scrollToSection }) {
   const { hero } = locale;
 
   return (
-    <section id="hero" className="hero" aria-labelledby="hero-title" data-ground="signal">
-      <AsciiStage figure="portrait" locale={locale} className="hero-stage" />
-
+    <section id="hero" className="scene hero" data-scene="face" aria-labelledby="hero-title">
+      <div className="hero-still" role="img" aria-label={hero.portraitAlt}>
+        {/* Only fetched where the film cannot run. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="images/profile/marc-muntane.jpg" alt="" width="460" height="460" loading="lazy" />
+      </div>
       <div className="shell hero-front">
-        <div className="hero-notes" data-hero-part>
-          <p className="hero-status">
-            <span className="hero-cursor" aria-hidden="true" />
+        <div className="hero-text" data-fade>
+          <p className="hero-claim" data-quiet="0">
+            {hero.claim}
+          </p>
+          <p className="hero-sub" data-quiet="0">
+            {hero.subtitle}
+          </p>
+          <div className="actions">
+            <a href="#app-rutia" className="button" onClick={(event) => scrollToSection('app-rutia', event)}>
+              {hero.viewProjects}
+              <ArrowDown size={18} aria-hidden="true" />
+            </a>
+            <a href={locale.cvSection.formats.visual.path} download className="button button-quiet">
+              {hero.downloadCv}
+              <Download size={18} aria-hidden="true" />
+            </a>
+          </div>
+          <p className="hero-open" data-quiet="0">
             {hero.availability}
           </p>
-          <p className="hero-hint">
-            <span className="hint-pointer">{hero.hint}</span>
-            <span className="hint-touch">{hero.touchHint}</span>
-          </p>
         </div>
-
-        <div className="hero-copy">
-          <h1 id="hero-title" className="hero-name">
-            <span className="sr-only">{hero.name}</span>
-            {hero.nameLines.map((line) => (
-              <span key={line} className="hero-line" aria-hidden="true">
-                <span>{line}</span>
-              </span>
-            ))}
-          </h1>
-
-          <div className="hero-text" data-hero-part>
-            <p className="hero-role">{hero.role}</p>
-            <p className="hero-thesis">{hero.thesis}</p>
-            <p className="hero-subtitle">{hero.subtitle}</p>
-          </div>
-
-          <div className="hero-actions" data-hero-part>
-            <a
-              href="#projects"
-              onClick={(event) => scrollToSection('projects', event)}
-              className="button button-solid"
-            >
-              {hero.viewProjects}
-              <ArrowDownRight size={18} aria-hidden="true" />
-            </a>
-            <a
-              href={locale.cvSection.formats.visual.path}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="button button-line"
-            >
-              {hero.downloadCv}
-              <Download size={17} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
+        <h1 id="hero-title" className="hero-name" data-front="start">
+          <span>Marc</span> <span>Muntané</span>
+        </h1>
       </div>
     </section>
   );

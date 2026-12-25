@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Download, Github, Linkedin, Mail } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 
-import { AsciiStage } from '../../ascii/AsciiStage';
-import { RouteMark } from '../../ui/RouteMark';
+import { SmartLink } from '../../ui/SmartLink';
+import { Weighted } from '../../ui/Weighted';
 
 const EMAIL = 'marcmclara@gmail.com';
 const GITHUB = 'https://github.com/MarcMunta';
@@ -29,11 +29,9 @@ async function copyText(text) {
   }
 }
 
-// The page closes on the paper it opened with: the MM monogram, cut in solid.
 export function ContactSection({ locale }) {
-  const year = new Date().getFullYear();
   const [copied, setCopied] = useState(false);
-  const { contact } = locale;
+  const { contact, footer, labels, cvSection } = locale;
 
   useEffect(() => {
     if (!copied) return undefined;
@@ -46,89 +44,46 @@ export function ContactSection({ locale }) {
   };
 
   return (
-    <footer
-      id="contact"
-      className="contact"
-      aria-labelledby="contact-title"
-      data-ground="signal"
-    >
-      <AsciiStage figure="signature" locale={locale} className="contact-stage" />
-
-      <div className="shell contact-front">
-        <div className="contact-main">
-          <h2 id="contact-title" className="section-title">
-            {locale.contact.title}
-          </h2>
-          <p>{locale.contact.desc}</p>
-
-          <a href={`mailto:${EMAIL}`} className="contact-email">
-            <span className="contact-email-label">
-              <Mail size={18} aria-hidden="true" />
-              {locale.contact.emailLabel}
-            </span>
-            <strong>{EMAIL}</strong>
-            <ArrowUpRight className="contact-email-arrow" size={32} aria-hidden="true" />
-          </a>
-
-          <div className="actions">
-            <button
-              type="button"
-              className={`button button-line contact-copy ${copied ? 'is-done' : ''}`.trim()}
-              onClick={handleCopy}
-            >
-              {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
-              {copied ? contact.copiedLabel : contact.copyLabel}
-            </button>
-            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="button button-line">
-              <Linkedin size={17} aria-hidden="true" />
+    <footer id="contact" className="scene contact" data-scene="farewell" aria-labelledby="contact-title">
+      <div className="shell contact-front" data-front="end">
+        <h2 id="contact-title" className="contact-title">
+          <Weighted text={contact.title} />
+        </h2>
+        <p className="lead" data-quiet="0">
+          {contact.desc}
+        </p>
+        <a href={`mailto:${EMAIL}`} className="contact-email" data-quiet="0" aria-label={`${contact.emailLabel}: ${EMAIL}`}>
+          {EMAIL}
+        </a>
+        <div className="actions">
+          <button type="button" className="button" onClick={handleCopy}>
+            {copied ? contact.copiedLabel : contact.copyLabel}
+            {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+          </button>
+          <span className="links" data-quiet="0">
+            <SmartLink href={LINKEDIN} newTab={labels.opensNew}>
               LinkedIn
-            </a>
-            <a href={GITHUB} target="_blank" rel="noopener noreferrer" className="button button-line">
-              <Github size={17} aria-hidden="true" />
+            </SmartLink>
+            <SmartLink href={GITHUB} newTab={labels.opensNew}>
               GitHub
-            </a>
-            <a
-              href={locale.cvSection.formats.visual.path}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="button button-line"
-            >
-              <Download size={17} aria-hidden="true" />
+            </SmartLink>
+            <SmartLink href={cvSection.formats.visual.path} newTab={labels.opensNew}>
               {contact.cvLabel}
-            </a>
-          </div>
-          <p className="sr-only" role="status">
-            {copied ? contact.copiedLabel : ''}
-          </p>
+            </SmartLink>
+          </span>
         </div>
-
-        <div className="footer-row">
-          <div className="footer-sign">
-            <RouteMark className="footer-mark" />
-            <p>
-              © {year} Marc Muntané Clarà
-              <span>{locale.footer.colophon}</span>
-            </p>
-          </div>
-          <div className="footer-links">
-            <a
-              href={GITHUB}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={locale.footer.githubAria}
-            >
-              <Github size={18} aria-hidden="true" /> GitHub
-            </a>
-            <a
-              href={LINKEDIN}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={locale.footer.linkedinAria}
-            >
-              <Linkedin size={18} aria-hidden="true" /> LinkedIn
-            </a>
-          </div>
-        </div>
+        <p className="sr-only" role="status">
+          {copied ? contact.copiedLabel : ''}
+        </p>
+      </div>
+      <div className="shell colophon" data-quiet="0">
+        <p>© {new Date().getFullYear()} Marc Muntané Clarà</p>
+        <p>
+          {footer.colophon}{' '}
+          <a href={`${GITHUB}/Portfolio`} target="_blank" rel="noopener noreferrer">
+            {footer.source}
+          </a>
+        </p>
       </div>
     </footer>
   );

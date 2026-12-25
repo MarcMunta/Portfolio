@@ -1,38 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Schibsted_Grotesk, Special_Gothic_Expanded_One } from "next/font/google";
+import { JetBrains_Mono, Mona_Sans } from "next/font/google";
 
 import "./globals.css";
 
-const schibsted = Schibsted_Grotesk({
+// One typeface for everything that is read, with its width as well as its
+// weight.
+const mona = Mona_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-sans",
+  weight: "variable",
+  axes: ["wdth"],
+  variable: "--font-mona",
   display: "swap",
 });
 
-// Headings are solid slabs, the opposite of the fine grain of the figures.
-const specialGothic = Special_Gothic_Expanded_One({
+// Only the film uses this one: its characters are what the scenes are made of.
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-display",
+  weight: "variable",
+  variable: "--font-jetbrains",
   display: "swap",
-});
-
-// JetBrains Mono is the type the field prints with; the page only uses it for
-// captions and data.
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-mono",
-  display: "swap",
+  preload: false,
 });
 
 const SITE_URL = "https://marcmunta.github.io/Portfolio/";
 
 export const metadata: Metadata = {
-  title: "Marc Muntané Clarà | Producto, datos e IA",
+  title: "Marc Muntané Clarà | Frontend e IA",
   description:
-    "Portfolio de Marc Muntané: Rutia, ¿Dónde construir un CPD? y Klime. Software que se puede abrir y probar, con React y TypeScript, Python y datos, e IA aplicada.",
+    "Marc Muntané construye interfaces para que la IA aporte. Tres proyectos que puedes abrir, Rutia, ¿Dónde construir un CPD? y Klime, y una red neuronal que responde sobre él.",
   authors: [{ name: "Marc Muntané Clarà" }],
   creator: "Marc Muntané Clarà",
   robots: { index: true, follow: true },
@@ -52,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Marc Muntané Clarà | Portfolio",
     description:
-      "Tres aplicaciones que puedes abrir: Rutia, ¿Dónde construir un CPD? y Klime.",
+      "Construyo interfaces para que la IA aporte. Tres proyectos que puedes abrir y una red neuronal a la que preguntar.",
     url: SITE_URL,
     siteName: "Portfolio Marc Muntané",
     locale: "es_ES",
@@ -62,7 +57,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}images/social/portfolio.png`,
         width: 1200,
         height: 630,
-        alt: "Marc Muntané Clarà: autorretrato impreso en caracteres ASCII",
+        alt: "Retrato de Marc Muntané Clarà impreso con caracteres ASCII",
       },
     ],
   },
@@ -75,8 +70,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F04A1D" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0B0A" },
+    { media: "(prefers-color-scheme: light)", color: "#f1efe9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0e" },
   ],
 };
 
@@ -116,9 +111,9 @@ const profileStructuredData = {
       url: SITE_URL,
       image: `${SITE_URL}images/profile/marc-muntane.jpg`,
       email: "mailto:marcmclara@gmail.com",
-      jobTitle: "Junior developer · product, data and AI",
+      jobTitle: "Junior developer, frontend and AI",
       description:
-        "Developer studying the AI & Big Data Master's at STUCOM. Builds software you can open and try: React and TypeScript interfaces, Python data models, and Java Spring Boot backends.",
+        "Developer studying the AI & Big Data Master's at STUCOM. Builds interfaces that make AI useful, with React and TypeScript on the interface and Python on data and models.",
       seeks: {
         "@type": "Demand",
         name: "Junior software development opportunity",
@@ -199,7 +194,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="es"
       data-theme="light"
-      className={`${schibsted.variable} ${specialGothic.variable} ${jetbrainsMono.variable}`}
+      className={`${mona.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <head>
