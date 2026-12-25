@@ -18,6 +18,8 @@ export const ca = {
     switchToDark: 'Canviar a tema fosc',
     pauseMotion: 'Aturar les animacions',
     playMotion: 'Reprendre les animacions',
+    stopCruise: 'Aturar la baixada automàtica',
+    startCruise: 'Baixar automàticament',
     liveDemo: 'Obrir la demo',
     sourceCode: 'Veure el codi',
     stack: 'Fet amb',

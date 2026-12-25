@@ -104,6 +104,7 @@ The face has to look like Marc. That rules everything else:
 
 ## Motion and fallbacks
 
+- The page plays itself: about two seconds after the portrait appears it goes down on its own, slower where there is more text (some two and a quarter minutes from end to end). A scroll, touch, click or key takes over, and a square button in the right margin (the bottom corner on phones) stops it or sets it going again. It does not start with reduced motion, on a link to a section or when coming back from another page.
 - The pause button stops everything that moves on its own; scrolling still moves the camera.
 - With reduced motion there is no smoothing, no wave between scenes and no movement of its own.
 - When a machine is slow, the sharpness of the characters goes down before the rhythm does.

@@ -3,6 +3,7 @@
 import React from 'react';
 
 import { Film } from '../../components/film/Film';
+import { CruiseControl } from '../../components/portfolio/CruiseControl';
 import { PortfolioMainSections } from '../../components/portfolio/PortfolioMainSections';
 import { PortfolioNavbar } from '../../components/portfolio/PortfolioNavbar';
 import { usePortfolioController } from '../../hooks/usePortfolioController';
@@ -25,6 +26,7 @@ export default function PortfolioPage() {
         toggleTheme={actions.toggleTheme}
         onNavClick={actions.handleNavClick}
       />
+      <CruiseControl labels={data.locale.labels} />
       <PortfolioMainSections mainRef={refs.mainRef} locale={data.locale} projects={data.projects} scrollToSection={actions.scrollToSection} />
     </>
   );

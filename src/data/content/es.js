@@ -18,6 +18,8 @@ export const es = {
     switchToDark: 'Cambiar a tema oscuro',
     pauseMotion: 'Pausar las animaciones',
     playMotion: 'Reanudar las animaciones',
+    stopCruise: 'Parar la bajada automática',
+    startCruise: 'Bajar automáticamente',
     liveDemo: 'Abrir la demo',
     sourceCode: 'Ver el código',
     stack: 'Hecho con',

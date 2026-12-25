@@ -18,6 +18,8 @@ export const en = {
     switchToDark: 'Switch to dark theme',
     pauseMotion: 'Pause the animations',
     playMotion: 'Resume the animations',
+    stopCruise: 'Stop scrolling automatically',
+    startCruise: 'Scroll automatically',
     liveDemo: 'Open the demo',
     sourceCode: 'View the code',
     stack: 'Built with',

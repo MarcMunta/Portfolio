@@ -678,6 +678,28 @@ html:not([data-film='on']) .scene {
   transform: none;
 }
 
+/* In the margin, so on a wide screen it never covers the page. */
+.cruise {
+  position: fixed;
+  right: max(0.5rem, calc((var(--gutter) - 2.75rem) / 2));
+  bottom: 50%;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid #f1efe9;
+  background: #131418;
+  color: #f1efe9;
+}
+
+.cruise:hover {
+  background: #f1efe9;
+  color: #131418;
+}
+
 /* ------------------------------------------------------------------ hero */
 
 .hero {
@@ -1241,6 +1263,12 @@ html[data-film='off'] .hero {
     width: 100%;
     height: 50vh;
   }
+
+  /* Too narrow a margin for it: it waits in the corner under the thumb. */
+  .cruise {
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 560px) {
@@ -1344,7 +1372,8 @@ html[data-film='off'] .hero {
 
 @media print {
   .film,
-  .site-header {
+  .site-header,
+  .cruise {
     display: none;
   }
 }

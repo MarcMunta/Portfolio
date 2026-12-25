@@ -39,7 +39,7 @@ The portfolio presents a developer through working products and bounded evidence
 ## Brand Commitments
 
 - Use the name Marc Muntané Clarà and Marc's real portrait.
-- The identity is «Plano secuencia»: one continuous shot printed in ASCII characters that starts on Marc's face and that the visitor moves by scrolling. It must keep pause, reduced-motion, and no-WebGL fallbacks.
+- The identity is «Plano secuencia»: one continuous shot printed in ASCII characters that starts on Marc's face and that plays by itself on opening and that the visitor can take over by scrolling. It must keep pause, reduced-motion, and no-WebGL fallbacks.
 - The portrait must stay faithful to the photograph at every moment, also during transitions.
 - The page leads with three things: AI, frontend, and what Marc contributes to a team.
 - The user explicitly wants a visually spectacular, creative portfolio and grants freedom to replace the current composition.
