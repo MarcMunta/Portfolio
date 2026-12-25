@@ -70,7 +70,7 @@ COPY = {
         "stacks": [
             ("Frontend", "React, TypeScript, JavaScript, HTML y CSS"),
             ("Multiplataforma", "Flutter"),
-            ("Backend", "Laravel, FastAPI y API REST"),
+            ("Backend", "Java, Spring Boot, Laravel, FastAPI y API REST"),
             ("Datos e IA", "Python, pandas, SQL y DuckDB"),
             ("Diseño", "UI/UX, prototipado y responsive"),
             ("Sistemas", "Montaje de PC, redes y soporte"),
@@ -119,7 +119,7 @@ COPY = {
         "stacks": [
             ("Frontend", "React, TypeScript, JavaScript, HTML i CSS"),
             ("Multiplataforma", "Flutter"),
-            ("Backend", "Laravel, FastAPI i API REST"),
+            ("Backend", "Java, Spring Boot, Laravel, FastAPI i API REST"),
             ("Dades i IA", "Python, pandas, SQL i DuckDB"),
             ("Disseny", "UI/UX, prototipatge i responsive"),
             ("Sistemes", "Muntatge de PC, xarxes i suport"),
@@ -168,7 +168,7 @@ COPY = {
         "stacks": [
             ("Frontend", "React, TypeScript, JavaScript, HTML and CSS"),
             ("Cross-platform", "Flutter"),
-            ("Backend", "Laravel, FastAPI and REST APIs"),
+            ("Backend", "Java, Spring Boot, Laravel, FastAPI and REST APIs"),
             ("Data and AI", "Python, pandas, SQL and DuckDB"),
             ("Design", "UI/UX, prototyping and responsive"),
             ("Systems", "PC assembly, networks, support"),

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pdfplumber
@@ -70,7 +71,7 @@ def assert_localized_pdf(language: str, variant: str) -> None:
     facts += [part for period, title, company in copy["other"] for part in (period, title, company.split(",")[0])]
     facts += [name for name, _, _ in copy["projects"]]
     facts += [part for period, title in copy["education"] for part in (period, title)]
-    facts += [term for _, terms in copy["stacks"] for term in terms.split(", ")[:1]]
+    facts += [term for _, terms in copy["stacks"] for term in re.split(r", | y | i | and ", terms)]
     plain = squeeze(text)
     missing = [fact for fact in facts if squeeze(fact) not in plain]
     if missing:
