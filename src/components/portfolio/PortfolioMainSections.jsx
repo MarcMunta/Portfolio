@@ -19,7 +19,6 @@ function useProjectKeys(projects, scrollToSection) {
       const project = projects[Number.parseInt(event.key, 10) - 1];
       if (!project) return;
       scrollToSection(`app-${project.id}`, event);
-      document.getElementById(`app-${project.id}`)?.focus({ preventScroll: true });
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);

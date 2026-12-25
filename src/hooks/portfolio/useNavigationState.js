@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { SECTION_IDS } from '../../lib/portfolio/constants';
-import { gsap } from '../../lib/portfolio/gsap';
+import { glideTo } from '../../lib/portfolio/glide';
 
 export function useNavigationState() {
   const [showNav, setShowNav] = useState(true);
@@ -14,36 +14,14 @@ export function useNavigationState() {
   const mouseInHoverZone = useRef(false);
 
   const scrollToSection = useCallback((section, event) => {
-    if (event) event.preventDefault();
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (section === 'hero') {
-      if (prefersReducedMotion) {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      } else {
-        gsap.to(window, { duration: 1.1, ease: 'power3.inOut', scrollTo: 0 });
-      }
-
-      return;
-    }
-
     const target = document.getElementById(section);
     if (!target) return;
+    if (event) event.preventDefault();
 
-    if (prefersReducedMotion) {
-      target.scrollIntoView({ behavior: 'auto', block: 'start' });
-      return;
-    }
-
-    gsap.to(window, {
-      duration: 1.1,
-      ease: 'power3.inOut',
-      scrollTo: {
-        y: target,
-        offsetY: 0,
-      },
-    });
+    glideTo(target);
+    // The keyboard goes on from the section, as it would after a plain link.
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
   }, []);
 
   const handleNavClick = useCallback(
@@ -55,6 +33,17 @@ export function useNavigationState() {
     },
     [scrollToSection]
   );
+
+  // Links inside the text travel like the ones in the menu.
+  useEffect(() => {
+    const handleClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.('a[href^="#"]:not(.skip-link)');
+      if (link) scrollToSection(link.getAttribute('href').slice(1), event);
+    };
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, [scrollToSection]);
 
   useEffect(() => {
     let ticking = false;

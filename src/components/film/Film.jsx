@@ -311,11 +311,11 @@ export function Film() {
 
       // The rest of the scenes are built while nothing else happens.
       const waiting = [...new Set(shots.map((shot) => shot.name))];
-      const buildNext = () => {
+      const buildNext = async () => {
         const name = waiting.shift();
         if (!name || disposed) return;
-        film.prepare(sceneOf(name));
-        idle = window.setTimeout(buildNext, 60);
+        await film.prepare(sceneOf(name));
+        if (!disposed) idle = window.setTimeout(buildNext, 60);
       };
       let idle = window.setTimeout(buildNext, 700);
       cleanups.push(() => window.clearTimeout(idle));

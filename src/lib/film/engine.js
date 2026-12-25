@@ -118,6 +118,7 @@ export function createFilm({ canvas, fontFamily, photo, cell }) {
   let print = null;
   let atlas = null;
   let sharpness = 2;
+  let disposed = false;
   const layout = { width: 1, height: 1, dpr: 1, cellW: 0, cellH: 0, cols: 1, rows: 1 };
 
   function resize() {
@@ -214,13 +215,28 @@ export function createFilm({ canvas, fontFamily, photo, cell }) {
       resize();
     },
     render,
-    // Compiles a scene before it is needed, so nothing stalls mid-scroll.
-    prepare(scene) {
+    // Compiles a scene and draws it once before it is needed. Compiling is not
+    // enough: many graphics drivers finish the work at the first draw, which
+    // would stall the page in the middle of a scroll.
+    async prepare({ scene, camera }) {
       renderer.setRenderTarget(pictures[0]);
-      renderer.compile(scene.scene, scene.camera);
+      const compiled = renderer.compileAsync(scene, camera);
       renderer.setRenderTarget(null);
+      await compiled;
+      if (disposed) return;
+      const before = [];
+      scene.traverse((item) => {
+        before.push([item, item.visible, item.frustumCulled]);
+        item.visible = true;
+        item.frustumCulled = false;
+      });
+      renderer.setRenderTarget(pictures[0]);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      before.forEach(([item, visible, frustumCulled]) => Object.assign(item, { visible, frustumCulled }));
     },
     dispose() {
+      disposed = true;
       [cells, screen].forEach((item) => item.material.dispose());
       quad.dispose();
       picture.dispose();
