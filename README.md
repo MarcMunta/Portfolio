@@ -18,7 +18,7 @@ Cada caso resume aportación, evidencia y enlaces útiles. El contenido está di
 - «Pregúntale a mi portfolio» usa una red de atención de 51.269 parámetros entrenada desde cero en `scripts/ask/`. Elige entre respuestas ya escritas y enseña cuánto pesó cada palabra. Acierta 58 de 64 preguntas que nunca había visto. Funciona en el navegador y no envía nada.
 - Mona Sans variable mediante `next/font`; JetBrains Mono solo para los caracteres del plano.
 - Respeta `prefers-reduced-motion` y se puede pausar; sin WebGL la portada enseña la foto y las secciones quedan con su color de fondo.
-- CV dual: los tres diseños Canva originales para lectura humana y una versión ATS de una columna para procesos de selección.
+- CV dual: el diseño de Canva para lectura humana y una versión ATS de una columna, con los mismos datos, para procesos de selección.
 - Selector accesible, previsualizaciones reales y packs trilingües ES/CA/EN sin alterar los colores del documento.
 - Export estático para GitHub Pages.
 
@@ -41,7 +41,7 @@ python scripts/ask/train.py
 
 La app local abre en `http://localhost:3000`. La versión publicada vive en <https://marcmunta.github.io/Portfolio/>.
 
-La generación del CV usa Python. Los tres Canva de `E:\Cole\Currículum` son las fuentes maestras de la edición visual y nunca se sobrescriben; `cv:build` los copia, genera la edición ATS, crea ambos packs trilingües y actualiza las previsualizaciones. `cv:verify` comprueba A4, fidelidad a los Canva, lectura ATS, enlaces y sincronización pública.
+La generación del CV usa Python (`scripts/requirements-cv.txt`). La edición visual se diseña en Canva: `python scripts/generate_cv.py --canva <PDF exportado>` separa sus páginas en `output/pdf`. `cv:build` dibuja la edición ATS, crea los dos packs trilingües y actualiza las previsualizaciones. Los textos de la edición ATS están en `COPY`, dentro de ese script; `cv:verify` comprueba que las dos ediciones dicen lo mismo, el tamaño A4, el orden de lectura, los enlaces y que lo publicado está al día.
 
 ## Contenido estructurado
 

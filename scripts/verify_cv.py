@@ -15,40 +15,17 @@ from generate_cv import (
     OUTPUT_DIR,
     PAGE_H,
     PAGE_W,
+    PHONE,
     PORTFOLIO,
     PUBLIC_CV_DIR,
     PUBLIC_PREVIEW_DIR,
-    SOURCE_CV_DIR,
-    VISUAL_SOURCE_NAMES,
 )
 
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = ("es", "ca", "en")
 FORMATS = ("visual", "ats")
-FORBIDDEN_COPY = (
-    "08720",
-    "maps.google",
-    "objetivo laboral",
-    "soft skills",
-    "avanzado",
-    "intermedio",
-)
-REQUIRED_EVIDENCE = (
-    "KLIME",
-    "ATLAS",
-    "FICHESTU",
-    "M5 Studio",
-    "Viascooter",
-    "Cales de Pachs",
-    "Gestinet",
-    "STUCOM",
-)
-VISUAL_REQUIRED_EVIDENCE = {
-    "es": ("DESARROLLADOR WEB Y MULTIPLATAFORMA", "EXPERIENCIA LABORAL", "FORMACIÓN ACADÉMICA"),
-    "ca": ("DESENVOLUPADOR WEB I MULTIPLATAFORMA", "EXPERIÈNCIA LABORAL", "FORMACIÓ ACADÉMICA"),
-    "en": ("WEB AND MULTIPLATFORM DEVELOPER", "WORK EXPERIENCE", "EDUCATION"),
-}
+FORBIDDEN_COPY = ("08720", "maps.google", "objetivo laboral", "soft skills", "atlas", "fichestu")
 
 
 def assert_pdf_contract(path: Path, *, expected_pages: int) -> None:
@@ -65,6 +42,11 @@ def assert_pdf_contract(path: Path, *, expected_pages: int) -> None:
             raise AssertionError(f"Unexpected page size in {path}")
 
 
+def squeeze(value: str) -> str:
+    # Canva writes the apostrophe as one of two typographic characters.
+    return "".join(value.replace("–", "-").replace("’", "'").replace("ʼ", "'").split()).lower()
+
+
 def assert_localized_pdf(language: str, variant: str) -> None:
     path = OUTPUT_DIR / f"cv-{language}-{variant}.pdf"
     assert_pdf_contract(path, expected_pages=1)
@@ -75,60 +57,39 @@ def assert_localized_pdf(language: str, variant: str) -> None:
         lower_text = text.lower()
         sizes = [float(char["size"]) for char in page.chars if char.get("text", "").strip()]
 
-    required_evidence = REQUIRED_EVIDENCE if variant == "ats" else VISUAL_REQUIRED_EVIDENCE[language]
-    for evidence in required_evidence:
-        if evidence not in text:
-            raise AssertionError(f"Missing evidence '{evidence}' in {path}")
-    if variant == "ats":
-        for forbidden in FORBIDDEN_COPY:
-            if forbidden in lower_text:
-                raise AssertionError(f"Forbidden legacy copy '{forbidden}' found in {path}")
-    minimum_size = 7.0 if variant == "ats" else 6.5
-    if not sizes or min(sizes) < minimum_size:
-        raise AssertionError(f"Body copy below {minimum_size}pt in {path}: {min(sizes) if sizes else 'no text'}")
+    for forbidden in FORBIDDEN_COPY:
+        if forbidden in lower_text:
+            raise AssertionError(f"Forbidden legacy copy '{forbidden}' found in {path}")
+    if not sizes or min(sizes) < 8.5:
+        raise AssertionError(f"Body copy below 8.5pt in {path}: {min(sizes) if sizes else 'no text'}")
 
+    # Both editions promise the same facts, so both are checked against them.
     copy = COPY[language]
-    if variant == "ats" and copy["ats_label"] not in text:
-        raise AssertionError(f"Missing ATS identity label in {path}: {copy['ats_label']}")
-
-    annotations = PdfReader(str(path)).pages[0].get("/Annots", [])
-    if len(annotations) < 4:
-        raise AssertionError(f"Expected at least four working links in {path}, found {len(annotations)}")
+    facts = [copy["role"], PHONE, EMAIL]
+    facts += [part for period, title, company, _ in copy["experience"] for part in (period, title, company.split(",")[0])]
+    facts += [part for period, title, company in copy["other"] for part in (period, title, company.split(",")[0])]
+    facts += [name for name, _, _ in copy["projects"]]
+    facts += [part for period, title in copy["education"] for part in (period, title)]
+    facts += [term for _, terms in copy["stacks"] for term in terms.split(", ")[:1]]
+    plain = squeeze(text)
+    missing = [fact for fact in facts if squeeze(fact) not in plain]
+    if missing:
+        raise AssertionError(f"Missing in {path}: {missing}")
 
     annotation_urls = {
         str(annotation.get_object().get("/A", {}).get("/URI", ""))
-        for annotation in annotations
+        for annotation in PdfReader(str(path)).pages[0].get("/Annots", [])
         if annotation.get_object().get("/A")
     }
-    if variant == "ats":
-        expected_urls = {
-            f"mailto:{EMAIL}",
-            GITHUB,
-            LINKEDIN,
-            PORTFOLIO,
-            *(project["url"] for project in copy["projects"]),
-        }
-    else:
-        expected_urls = {LINKEDIN, PORTFOLIO}
+    expected_urls = {f"mailto:{EMAIL}", GITHUB, LINKEDIN, PORTFOLIO, *(url for _, url, _ in copy["projects"])}
     missing_urls = expected_urls - annotation_urls
     if missing_urls:
         raise AssertionError(f"Missing working link targets in {path}: {sorted(missing_urls)}")
 
-    if variant == "visual":
-        source_path = SOURCE_CV_DIR / VISUAL_SOURCE_NAMES[language]
-        if path.read_bytes() != source_path.read_bytes():
-            raise AssertionError(f"Visual CV is not the supplied Canva source: {path}")
-
     if variant == "ats":
-        ordered_sections = (
-            copy["profile_label"],
-            copy["stack_label"],
-            copy["projects_label"],
-            copy["experience_label"],
-            copy["education_label"],
-            copy["languages_label"],
-        )
-        positions = [text.find(section) for section in ordered_sections]
+        order = ("profile", "stack", "experience", "projects", "education", "other", "languages", "skills")
+        lines = text.splitlines()
+        positions = [lines.index(copy[f"{section}_label"]) if copy[f"{section}_label"] in lines else -1 for section in order]
         if -1 in positions or positions != sorted(positions):
             raise AssertionError(f"ATS reading order is not stable in {path}: {positions}")
 
