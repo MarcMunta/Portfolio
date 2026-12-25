@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { filmStore } from '../film/store';
+import { watchGrip } from './grip';
 
 const WAIT = 1800; // From the first frame of the portrait, in ms.
 const PATIENCE = 6000; // If the film never says it is ready.
@@ -60,21 +61,19 @@ export function startCruise() {
   let speed = 0;
   let top = window.scrollY;
   let { scrollHeight } = document.documentElement;
+  const gripped = watchGrip();
 
   const step = (now) => {
     const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
 
     const tall = document.documentElement.scrollHeight;
-    if (Math.abs(window.scrollY - top) > 2) {
-      // The browser moves the page itself when something above changes height.
-      // If nothing did, the visitor is dragging the scrollbar.
-      if (tall === scrollHeight) {
-        halt();
-        return;
-      }
-      top = window.scrollY;
+    const away = window.scrollY - top;
+    if (tall === scrollHeight && gripped(away, now)) {
+      halt();
+      return;
     }
+    if (Math.abs(away) > 2) top = window.scrollY;
     scrollHeight = tall;
 
     if (now - measured > 200) {

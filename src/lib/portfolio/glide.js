@@ -2,6 +2,8 @@
 // because blocks above it can change height on the way, and a slow frame makes
 // the trip longer instead of making it leap. Any scroll of the visitor's wins.
 
+import { watchGrip } from './grip';
+
 const SETTLE = 0.6;
 const TAKEOVER = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 
@@ -30,20 +32,19 @@ export function glideTo(element) {
   let elapsed = 0;
   let top = targetTop();
   let written = from;
+  const gripped = watchGrip();
 
   const step = (now) => {
     elapsed += last ? Math.min((now - last) / 1000, 0.034) : 0;
     last = now;
     const moved = Math.abs(targetTop() - top) > 1;
-    // Dragging the scrollbar sends no event of its own: the page is simply not
-    // where it was left, although nothing in it has changed.
-    if (!moved && Math.abs(window.scrollY - written) > 4) {
+    if (!moved && gripped(window.scrollY - written, now)) {
       stop();
       return;
     }
     top = targetTop();
     // Once there, it only moves again if late blocks push the section away.
-    if (elapsed < duration || written !== top) {
+    if (elapsed < duration || Math.abs(window.scrollY - top) > 1) {
       written = from + (top - from) * ease(Math.min(1, elapsed / duration));
       window.scrollTo({ top: written, behavior: 'instant' });
     }
