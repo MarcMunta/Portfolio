@@ -17,7 +17,6 @@ const SHEETS = {
   shop: 'images/projects/klime-cover.webp',
 };
 const TONES = ['ground', 'low', 'mid', 'high', 'accent'];
-const LENS = 92;
 
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 
@@ -87,7 +86,7 @@ export function Film() {
 
       let film = null;
       try {
-        film = createFilm({ canvas, fontFamily: mono, photo: marc });
+        film = createFilm({ canvas, fontFamily: mono });
       } catch {
         giveUp();
         return;
@@ -133,7 +132,7 @@ export function Film() {
       let view = window.scrollY;
       let intro = 0;
       let dirty = true;
-      const pointer = { x: 0, y: 0, on: false, dx: 0, dy: 0, size: 0 };
+      const pointer = { x: 0, y: 0, on: false, dx: 0, dy: 0 };
       const pace = { frames: 0, sum: 0, cap: 2 };
 
       // Between a slow machine and sharp type, the type gives way first.
@@ -180,9 +179,11 @@ export function Film() {
         intro = still ? 1 : Math.min(1, intro + delta / 1.5);
         const ease = 1 - Math.exp(-delta * 6);
         const { width, height } = film.layout;
-        pointer.dx += ((pointer.on ? (pointer.x / width) * 2 - 1 : 0) - pointer.dx) * ease;
-        pointer.dy += ((pointer.on ? (pointer.y / height) * 2 - 1 : 0) - pointer.dy) * ease;
-        pointer.size += ((pointer.on ? 1 : 0) - pointer.size) * ease * 1.4;
+        const turnX = (pointer.on ? (pointer.x / width) * 2 - 1 : 0) - pointer.dx;
+        const turnY = (pointer.on ? (pointer.y / height) * 2 - 1 : 0) - pointer.dy;
+        pointer.dx += turnX * ease;
+        pointer.dy += turnY * ease;
+        const turning = !still && Math.abs(turnX) + Math.abs(turnY) > 0.01;
 
         const onScreen = [];
         shots.forEach((shot) => {
@@ -253,20 +254,12 @@ export function Film() {
           return { scene, look };
         });
 
-        const lens = [];
-        pair.forEach(({ rect }, index) => {
-          const map = pointer.size > 0.02 && ready[index].scene.photoMap?.();
-          if (map && pointer.y > rect.top && pointer.y < rect.bottom && intro > 0.95) lens.push(map);
-        });
-
         film.render({
           shots: ready,
           edge: pair.length > 1 ? pair[1].rect.top : 0,
           time,
           swell: still ? 0 : 4.15,
           quiets,
-          lens: lens.length ? { x: pointer.x, y: pointer.y, r: LENS * pointer.size } : null,
-          photoMap: lens[0],
         });
 
         shots.forEach((shot) => {
@@ -293,7 +286,7 @@ export function Film() {
 
         if (running) watchPace(elapsed);
         dirty = false;
-        if (running || view !== scroll || pointer.size > 0.02 || intro < 1) wake();
+        if (running || view !== scroll || turning || intro < 1) wake();
       };
 
       wake = () => {
@@ -375,7 +368,7 @@ export function Film() {
         const finger = event.touches[0];
         if (!finger) return;
         pointer.x = finger.clientX;
-        pointer.y = finger.clientY - 70;
+        pointer.y = finger.clientY;
         pointer.on = true;
         wake();
       };

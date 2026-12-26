@@ -96,7 +96,6 @@ export function createFace({ sheets, out = false }) {
   };
   const plate = backdrop(paint, FRAGMENT, uniforms);
   scene.add(plate);
-  let map = null;
   let near = 0;
 
   return {
@@ -107,7 +106,6 @@ export function createFace({ sheets, out = false }) {
     shimmer: 0.1,
     glow: 0,
     coarse: () => near ** 2.4 * 3.4,
-    photoMap: () => (near < 0.05 ? map : null),
     update({ p, enter, look, time, width, height, px, py, still, intro = 1, room = 0.5, floor = 1, gone = 0 }) {
       applyPaint(paint, look, time);
       const aspect = width / height;
@@ -139,15 +137,6 @@ export function createFace({ sheets, out = false }) {
       uniforms.uGather.value = clamp(intro);
       const lift = share - room;
       uniforms.uFade.value = tall ? [0.5 - room + lift - 0.02, 0.5 - floor + lift, 1 - gone] : [0, -1, 0];
-
-      // Screen pixels to photograph, for the lens.
-      const scale = 1 / (height * size * zoom);
-      map = [
-        0.5 + EYE[0] - (width / 2 + pivot[0] * height) * scale,
-        0.5 + EYE[1] + (height / 2 - pivot[1] * height) * scale,
-        scale,
-        -scale,
-      ];
     },
     dispose() {
       disposeOf(scene);

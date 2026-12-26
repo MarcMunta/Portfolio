@@ -10,7 +10,6 @@ import {
   RawShaderMaterial,
   RGBAFormat,
   Scene,
-  Texture,
   UnsignedByteType,
   Vector2,
   Vector3,
@@ -46,7 +45,7 @@ const target = (width, height, { count = 1, filter = NearestFilter, depth = fals
     generateMipmaps: false,
   });
 
-export function createFilm({ canvas, fontFamily, photo, cell }) {
+export function createFilm({ canvas, fontFamily, cell }) {
   const renderer = new WebGLRenderer({ canvas, alpha: false, antialias: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
   renderer.autoClear = false;
 
@@ -68,12 +67,6 @@ export function createFilm({ canvas, fontFamily, photo, cell }) {
     scene.add(mesh);
     return { scene, material, uniforms };
   };
-
-  const picture = new Texture(photo || undefined);
-  picture.minFilter = LinearFilter;
-  picture.magFilter = LinearFilter;
-  picture.generateMipmaps = false;
-  if (photo) picture.needsUpdate = true;
 
   const shared = {
     uGrid: { value: new Vector2(1, 1) },
@@ -105,13 +98,10 @@ export function createFilm({ canvas, fontFamily, photo, cell }) {
     uInk: { value: null },
     uSmall: { value: null },
     uLarge: { value: null },
-    uPhoto: { value: picture },
     uCell: { value: new Vector2(6, 11) },
     uView: { value: new Vector2(1, 1) },
     uWash: { value: new Vector2() },
     uGlow: { value: new Vector2() },
-    uLens: { value: new Vector3() },
-    uPhotoMap: { value: new Vector4(0, 0, 1, 1) },
   });
 
   let pictures = [];
@@ -164,7 +154,7 @@ export function createFilm({ canvas, fontFamily, photo, cell }) {
 
   // `shots` holds one or two { scene, look } from top to bottom. `edge` is where
   // the lower one starts, in CSS pixels.
-  function render({ shots, edge, time, swell, quiets, lens, photoMap }) {
+  function render({ shots, edge, time, swell, quiets }) {
     const [upper, lower = upper] = shots;
     const toRow = layout.dpr / layout.cellH;
     const toCol = layout.dpr / layout.cellW;
@@ -198,10 +188,6 @@ export function createFilm({ canvas, fontFamily, photo, cell }) {
 
     screen.uniforms.uWash.value.set(upper.look.wash, lower.look.wash);
     screen.uniforms.uGlow.value.set(upper.look.glow, lower.look.glow);
-    if (lens && photoMap) {
-      screen.uniforms.uLens.value.set(lens.x * layout.dpr, lens.y * layout.dpr, lens.r * layout.dpr);
-      screen.uniforms.uPhotoMap.value.set(photoMap[0], photoMap[1], photoMap[2] / layout.dpr, photoMap[3] / layout.dpr);
-    } else screen.uniforms.uLens.value.set(0, 0, 0);
     renderer.setRenderTarget(null);
     renderer.render(screen.scene, quadCamera);
   }
@@ -239,7 +225,6 @@ export function createFilm({ canvas, fontFamily, photo, cell }) {
       disposed = true;
       [cells, screen].forEach((item) => item.material.dispose());
       quad.dispose();
-      picture.dispose();
       pictures.forEach((item) => item.dispose());
       print?.dispose();
       if (atlas) Object.values(atlas).forEach((texture) => texture.dispose());

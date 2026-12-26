@@ -206,7 +206,6 @@ export const SCREEN = /* glsl */ `
   uniform sampler2D uInk;
   uniform sampler2D uSmall;
   uniform sampler2D uLarge;
-  uniform sampler2D uPhoto;
   uniform vec2 uGrid;
   uniform vec2 uCell;
   uniform vec2 uView;
@@ -214,8 +213,6 @@ export const SCREEN = /* glsl */ `
   uniform vec2 uGlow;
   uniform vec3 uGroundUpper;
   uniform vec3 uGroundLower;
-  uniform vec3 uLens;
-  uniform vec4 uPhotoMap;
 
   vec3 light(vec2 at) {
     vec4 s = texture(uInk, vec2(at.x / uGrid.x, 1.0 - at.y / uGrid.y));
@@ -258,19 +255,6 @@ export const SCREEN = /* glsl */ `
         bleed += light(at + way * 1.8) * 0.09 + light(at + way * 4.6) * 0.045;
       }
       colour += bleed * glow * (1.0 - colour) * (1.0 - cover * 0.6);
-    }
-
-    // The lens shows the photograph the portrait is printed from.
-    if (uLens.z > 0.5) {
-      float d = distance((cell + 0.5) * uCell, uLens.xy);
-      if (d < uLens.z) {
-        vec2 uv = uPhotoMap.xy + p * uPhotoMap.zw;
-        vec4 photo = vec4(texture(uPhoto, vec2(uv.x * 0.5, 0.5 + clamp(uv.y, 0.0, 1.0) * 0.5)).rgb,
-                          texture(uPhoto, vec2(uv.x * 0.5, clamp(uv.y, 0.0, 1.0) * 0.5)).r);
-        float inside = step(0.01, uv.x) * step(uv.x, 0.99) * step(0.01, uv.y) * step(uv.y, 0.99);
-        float rim = 1.0 - smoothstep(uLens.z - uCell.y * 3.0, uLens.z - uCell.y, d);
-        colour = mix(colour, photo.rgb, photo.a * rim * inside);
-      }
     }
     outColour = vec4(colour, 1.0);
   }

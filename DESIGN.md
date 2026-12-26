@@ -79,7 +79,7 @@ The face has to look like Marc. That rules everything else:
 - It is printed flat, in the colours of the photograph, with no relief and no distortion. The light theme lifts the skin a little because characters lay more ink than the tone asks for.
 - It is solid. Hair, shirt and shoulders always stay lighter than the dark ground, the space between characters is filled with their own colour, and where text or the edge of the photograph begins the body fades out smoothly. No holes, no torn edges. In code: `whole`, `wash` and `uFade` in `scenes/face.js`.
 - On a phone the face takes the room left above the text, so nothing covers it.
-- Under the pointer or the finger, a lens shows the photograph itself.
+- It is always type: the photograph itself never shows through. The pointer only turns the light.
 - Any change to the engine or the portrait is checked against the photograph, side by side, in both themes.
 
 ## The film
